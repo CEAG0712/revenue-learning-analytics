@@ -1,0 +1,38 @@
+{
+  "name": "p2-revenue-learning-analytics",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {"node": "24.23.0", "npm": "11.21.3"},
+  "packageManager": "npm@11.21.3",
+  "scripts": {
+    "preflight": "bash scripts/preflight.sh",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/src/main.js",
+    "test": "npm run test:unit",
+    "test:unit": "npm run build && jest --runInBand --testMatch '**/dist/test/unit/**/*.test.js'",
+    "test:integration": "npm run build && node --test dist/test/integration/*.test.js",
+    "test:e2e": "npm run build && node --test dist/test/e2e/*.test.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.2.12",
+    "@nestjs/config": "4.0.4",
+    "@nestjs/core": "11.2.12",
+    "@nestjs/platform-express": "11.2.12",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.14.4",
+    "kafkajs": "2.2.4",
+    "mongodb": "7.9.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "11.2.12",
+    "@types/jest": "30.0.0",
+    "@types/node": "24.19.4",
+    "@types/supertest": "6.0.3",
+    "jest": "30.5.2",
+    "supertest": "7.3.2",
+    "typescript": "5.9.3"
+  }
+}

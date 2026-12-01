@@ -1,0 +1,10 @@
+{
+  "work_in_progress_limit": 1,
+  "active_task_id": "P2-T01",
+  "tasks": [
+    {"id": "P2-T01", "name": "Foundation and first real integration", "status": "in_progress"},
+    {"id": "P2-T02", "name": "Replay-safe ledger and financial reporting", "status": "pending"},
+    {"id": "P2-T03", "name": "Recovery, delayed refunds and tenant security", "status": "pending"},
+    {"id": "P2-T04", "name": "Regression, CI, portfolio and handoff", "status": "pending"}
+  ]
+}

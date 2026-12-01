@@ -1,0 +1,41 @@
+name: P2-T01 verification
+
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up verified Node.js 24.23.0 and npm 11.21.3
+        run: |
+          bash scripts/install-node.sh
+          printf '%s\n' "$GITHUB_WORKSPACE/.runtime/node-v24.23.0/bin" >> "$GITHUB_PATH"
+      - name: Validate environment and install from the lockfile
+        run: |
+          npm run preflight
+          npm ci --strict-peer-deps --ignore-scripts --no-fund --no-audit
+          npm audit --omit=dev
+      - name: Build and verify unit behavior
+        run: |
+          npm run typecheck
+          npm run build
+          npm run test:unit
+      - name: Verify dedicated dependencies and HTTP admission
+        run: |
+          bash scripts/infra.sh up
+          npm run test:integration
+          npm run test:e2e
+      - name: Print diagnostics on failure
+        if: failure()
+        run: docker compose logs --tail 100
+      - name: Stop P2 services
+        if: always()
+        run: bash scripts/infra.sh stop
