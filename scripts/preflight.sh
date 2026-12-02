@@ -13,6 +13,10 @@ node --input-type=module -e '
   import assert from "node:assert/strict";
   const tracker = JSON.parse(readFileSync("feature_list.json", "utf8"));
   assert.equal(tracker.work_in_progress_limit, 1);
-  assert.equal(tracker.active_task_id, "P2-T01");
-  assert.deepEqual(tracker.tasks.filter((task) => task.status !== "pending").map((task) => task.id), ["P2-T01"]);
+  const active = tracker.tasks.filter((task) => task.status === "in_progress");
+  assert.ok(active.length <= tracker.work_in_progress_limit, "Too many active tickets");
+  const expectedPointer = active.length === 0 ? null : active[0].id;
+  assert.ok(active.length === 0 || typeof expectedPointer === "string" && expectedPointer.length > 0,
+    "Active ticket must have an ID");
+  assert.equal(tracker.active_task_id, expectedPointer, "Active ticket pointer does not match active tickets");
 '

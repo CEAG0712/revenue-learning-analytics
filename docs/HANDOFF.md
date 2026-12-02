@@ -80,7 +80,287 @@ processing.
 | **1. Current-baseline live integration regression · A / OWN · C1–C3, C7 / AC11–AC12** | I verify the current parser on real Kafka and MongoDB using the approved local path. I record the authorized response, the durable purchase record, and the committed position after persistence. I also verify that invalid or unauthorized submissions leave broker positions unchanged. |
 | **2. Campaign validation backlog compatibility · A / OWN, B / HANDOFF/VERIFY · C3/C6/C7 / AC7/AC11** | I determine whether retained events use campaign identifiers of 33–64 characters. I exercise the prior-format boundary with isolated data and document how to handle affected events while preserving financial records and consumer positions. If compatibility is unproven, I bring the result to the owner before changing ledger processing. |
 
-Both checks are PLANNED and pending. The existing tracker and preflight
-still reflect the T01 verification snapshot. The documentation records the
-owner closeout and the tracker/verify transition remains for an authorized
-Day 3 handoff. P2-T02, P2-T03 and P2-T04 remain pending.
+At the Day 2 closeout, both checks were planned and pending. The tracker
+and preflight reflected the T01 verification snapshot. See the Day 3
+results below for the observations and the proposed tracker transition.
+
+## Day 3 entry gate results and owner review
+
+**Gate 1 PASS. Gate 2 FAIL.** Both entry investigations are complete.
+The 33–64 character historical version 1 range reproduced a processing
+stop in isolated tests. The original retained scan found no affected
+records. P2-T02 stays pending. See the commands, positions, data and
+limits in [Day 3 evidence](EVIDENCE.md#day-3-entry-gate-verification).
+
+| Source and engineering responsibility | First-person TryClaim in 100% CHEAT MODE |
+| --- | --- |
+| A / OWN · `EventsController.admit`, `FinancialPipeline.publish`, `test/e2e/admission.test.ts` · C1/C2, AC10/AC11 | I authenticate the academy, reject unauthorized or invalid submissions before publication, and wait for broker confirmation before returning 202. I can show the same partition positions before and after the rejected requests. |
+| A / OWN · `parsePurchaseEvent`, `FinancialPipeline.persistThenCommit` · C3/C7, AC7/AC11 | I can trace a valid purchase from offset 0 to its majority-journaled integration record and committed next offset 1. A longer historical campaign ID currently fails before the write, so I also leave the next purchase waiting. |
+| B / COLLABORATE · bounded Kafka Fetch and OffsetFetch · C3/C7, AC11 | I use each group's committed next offset to separate its historical records from its waiting purchases. I verify that my inspection and isolated tests leave the original positions intact. |
+| B / HANDOFF/VERIFY · `test/day3/campaign-compatibility.test.ts` and the fixture logs · C7/C8, AC12 | I can show HTTP 400 with no broker change for 33, 64 and 65. On a separate test topic, I can show which offset blocked the worker and verify that MongoDB stayed empty. |
+| C / UNDERSTAND · version 1 wire contract and proposed compatibility ticket · C4–C6/C8 | I retain the shorter rule for new submissions and preserve the original campaign ID when reading an older allowed purchase. I reserve a new schema version for a change to the wire contract. |
+
+The learner can validate the evidence by finding the 64-character test's
+acknowledged offset, the failure at that position and its group's missing
+commit, then tracing the 32-character success from the durable log through
+the commit log. A guided debugging exercise can locate where the parser
+rejects a historical value, name the first durable operation that is
+skipped and predict the readiness status and committed position before
+checking the logs. Both exercises await the learner. AI-assisted
+execution through shutdown verification was 5m 19s. Learner time was 0m
+for this checkpoint.
+
+### Tracker and onboarding proposal at the original Day 3 checkpoint
+
+This records the proposal before the accepted C01 transition below.
+
+`feature_list.json` still marks P2-T01 `in_progress` and sets
+`active_task_id` to `P2-T01`. The AGENTS.md opening repeats that active
+status. `scripts/preflight.sh` asserts it and assumes P2-T01 is the only
+non-pending task. README.md's “current ticket” wording and the runbook's
+P2-T01 setup and preflight references still point onboarding at the
+foundation ticket. PROGRESS.md's introductory unborn-main statement has
+been made historical. The unborn and uncommitted references in the older
+EVIDENCE.md sections describe the Day 2 observations and are preserved.
+
+After owner authorization, represent P2-T01 as accepted with caveats using
+an agreed terminal status, set `active_task_id` to `null` while work
+awaits activation, and keep P2-T02 through P2-T04 pending. Align the
+onboarding wording and the preflight tracker check with zero or one
+active ticket. Activate only the bounded compatibility correction after
+its own owner authorization. Re-run both entry gates before revisiting
+P2-T02. The tracker, onboarding instructions and preflight logic are
+untouched at this checkpoint.
+
+## P2-T01-C01 corrective handoff
+
+The owner authorized the bounded Day 3 compatibility correction. The
+earlier Day 3 failure remains evidence for the original code. See the
+[corrective evidence](EVIDENCE.md#p2-t01-c01-historical-compatibility-correction)
+for RED, GREEN and the fixture positions.
+
+| Source and engineering responsibility | First-person TryClaim in 100% CHEAT MODE |
+| --- | --- |
+| A / OWN · `PurchasePayload.campaignId` and `EventsController.admit` · C1/C2 | I apply the 32-character policy to a new academy submission. When I read a version 1 Kafka record, I use the original campaign identifier rule and preserve the value byte for byte. |
+| A / OWN · `FinancialPipeline.persistThenCommit` · C3/C7 | I can show where I check the purchase routing key, compare the immutable event, acknowledge durability and then commit the next offset. A malformed version 1 record leaves the following purchase waiting at the unfinished position. |
+| B / COLLABORATE · `test/day3/campaign-correction.test.ts` · C7/C8 | I can use isolated cases and the readiness, write and commit logs to explain what changed between RED and GREEN for campaign lengths 33 and 64. |
+| B / HANDOFF/VERIFY · read-only Kafka and MongoDB snapshots · AC11/AC12 | I compare all original group and partition positions, confirm the existing integration documents by hash and return the P2 containers to their starting state. |
+| C / UNDERSTAND · Version 1 compatibility and the pending P2-T02 scope · C4–C6 | I can explain how this compatibility correction preserves academy purchase evidence and why the ledger and reporting still wait for separate authorization. |
+
+### Original independent learner exercise proposal · 10-minute estimate
+
+Use the C01 test and fixture generator as references. In a scratch test
+outside the tracked source, design a case with a valid 34-character
+campaign ID and a second record with the same event identity but a
+different amount. Give both records the correct purchase key. Use a new
+isolated topic, group and database if you run it.
+
+1. Write down the predicted HTTP result, worker readiness, MongoDB
+   document count, broker end and committed next offset before running.
+2. Identify the first source condition responsible for each result.
+3. If you run the case, compare the prediction with the logs and explain
+   one difference or confirm why the trace matches. Record your elapsed
+   time and distinguish independent work from any help.
+
+The owner later reviewed this scenario as a guided conceptual exercise.
+See the acceptance below for the resulting evidence classification.
+
+## P2-T02 activation review
+
+The owner recorded **ACCEPT** for P2-T01-C01. Both Day 3 entry gates are
+satisfied. The accepted T01 foundation retains its caveats. The tracker
+has zero active tickets and P2-T02 remains pending. See the [owner
+acceptance and learner classification](EVIDENCE.md#p2-t01-c01-owner-acceptance).
+
+### Preflight proposal for separate authorization
+
+| Current source and responsibility | First-person TryClaim in 100% CHEAT MODE |
+| --- | --- |
+| A / OWN · `scripts/preflight.sh:15–17` | I keep the work-in-progress limit of one. The old script requires `active_task_id === "P2-T01"` and treats every status other than `pending` as active. The reconciled tracker has `null` and an accepted foundation, so the hard-coded active ID would fail. |
+| B / HANDOFF/VERIFY · `feature_list.json`, `scripts/preflight.sh` | I would count only top-level tickets with `status === "in_progress"`. I would accept zero with a null active ID or one whose ID matches the active ID, and reject mismatches or more than one active ticket. Accepted corrections stay nested under their parent. I would retain the existing runtime and Compose checks. |
+| C / UNDERSTAND · `.github/workflows/p2-t01.yml:23` | I can see that the prepared workflow calls the same preflight. If that workflow were run on this tracker state, the legacy assertion would also stop it. A preflight result establishes eligibility, while the owner grants implementation authority. |
+
+The proposed acceptance cases are zero active tickets, one matching
+active ticket, more than one, and both forms of mismatch between the
+pointer and the active set. The executable script and the workflow remain
+as inspected. Verify the ticket-state change after separate authorization.
+
+### Proposed P2-T02 purchase ledger and reporting scope
+
+Implement the purchase-only slice of the ledger and deterministic
+academy reporting after the owner authorizes activation. Use the existing
+NestJS application, KafkaJS and MongoDB replica set. Keep the proposed
+report restricted to authorized tenant and source scope. Use an on-demand
+read over durable purchase effects for the local slice. Refunds, delayed
+events, operational replay, and restart/redelivery recovery testing stay
+in later authorized scope. The existing integration records establish
+prior admission and processing positions. Coverage of already committed
+purchases requires a separate migration decision before a report can
+claim to include them.
+
+| Proposed affected files and engineering ownership | First-person TryClaim in 100% CHEAT MODE |
+| --- | --- |
+| A / OWN · Existing `src/messaging/financial-pipeline.ts` and `src/app.module.ts`, proposed `src/ledger/purchase-ledger.ts` | I preserve the version 1 event contract and the Kafka purchase key. I key event receipts by tenant, source and event ID, and purchase effects by tenant, source and purchase ID. I use unique identities and an atomic MongoDB outcome so redelivery or concurrent processing cannot count a purchase twice. I advance the offset after the write or confirmed durable duplicate outcome. |
+| A / OWN · Proposed `src/reporting/purchase-report.controller.ts` and `src/reporting/purchase-report.ts`; existing `src/config/settings.ts` and `src/app.module.ts` if needed for read authorization | I derive reporting authority from a credential with explicit read scope and reject cross-tenant access. I return deterministic USD purchase totals from committed effects using exact minor-unit arithmetic. I name the report as purchase revenue so an academy can distinguish it from future refund-adjusted net revenue. |
+| B / COLLABORATE · Proposed `test/unit/purchase-ledger.test.ts`, `test/integration/purchase-ledger.test.ts` and `test/e2e/purchase-report.test.ts`; reuse current isolated fixtures | I check the ledger effect, report and offsets across ordinary delivery, retries and conflicts. I keep the existing admission and compatibility regressions in the verification run. |
+| C / UNDERSTAND · `docs/architecture/decisions.md` and existing integration records | I can explain what the new ledger would cover, why the local report reads durable effects, and what evidence an older-purchase migration would need. |
+
+Financial invariants for owner review. Keep event identity and purchase
+identity distinct. Compare canonical immutable event data by event
+identity and compare purchase business fields independently of the
+delivery event ID when checking purchase identity. Preserve currency,
+amount, campaign ID, routing and timestamp normalization. Preserve the
+original effect on conflict, report the failed position and commit only
+after a durable outcome. Treat duplicate delivery as success only when
+its immutable content agrees. Enforce the logical purchase uniqueness
+in MongoDB. Use exact arithmetic for totals that exceed a single
+JavaScript safe integer.
+
+| Proposed acceptance test and capability | First-person TryClaim in 100% CHEAT MODE |
+| --- | --- |
+| AC1 · C4/C5 · confirmed purchase | I admit and process a synthetic $100 purchase and show one durable purchase effect and an authorized USD report of 10,000 minor units. The report is deterministic over repeated reads and reflects durable purchases. |
+| AC2 · C4 · duplicate purchase | I repeat the same event and submit the same purchase under a distinct event ID. I verify one effect, the same 10,000-minor-unit total and advancement after the confirmed duplicate outcomes. I exercise the uniqueness guarantee with concurrent attempts in an isolated database. |
+| AC5 · C4/C7 · immutable conflict | I test two separate cases, reuse of an event ID with a different amount and reuse of a purchase ID with conflicting content under a fresh event ID. I preserve the original effect and report, and verify the failure and held offset. |
+| AC10 · C1/C5 · reporting authority | I check missing and mismatched reporting credentials and confirm that one academy can read its own rows without seeing another academy's data. |
+| AC11/AC12 · C2/C3/C7/C8 · local verification | I reproduce the Kafka and MongoDB path, rerun type checking, unit, live integration, end-to-end and the C01 compatibility cases, and record commands and limitations. Controlled duplicate submissions contribute to deduplication evidence. Full authorized replay, restart recovery and refund criteria retain their existing classifications. |
+
+The owner review covers scope, the proposed ledger and report authorization
+contract, and the separate preflight change. Earlier acceptance and passing
+entry gates establish eligibility for review. P2-T02 remains pending.
+
+## P2-T02 authorized design before implementation
+
+The owner authorized the tracker correction and guided purchase-only
+implementation on December 2, 2026. The verification matrix exercised the
+top-level tracker independently of the Docker engine, and full preflight
+then exercised the actual working tree and engine. P2-T02 is the sole
+active ticket. The authorization covers local synthetic verification and
+ends at independent learner handoff.
+
+| Source and responsibility | First-person TryClaim in 100% CHEAT MODE |
+| --- | --- |
+| A / OWN · C1 and AC10 · `src/auth/`, `src/config/settings.ts`, `.env.example`, `src/app.module.ts` | I preserve the producer policy and issue separate optional local reporting credentials for the two academies. Each grants read access to exactly one academy and the payments source. If a caller supplies tenant or source assertions, I reject any mismatch and always query the credential scope. |
+| A / OWN · C2–C4 and AC1/AC2/AC5/AC11 · `src/ledger/purchase-ledger.ts`, `src/messaging/financial-pipeline.ts` | I keep the existing receipt collection and its MongoDB unique `_id` for tenant, source and event ID. I create `confirmed_purchase_effects` with a unique `_id` for tenant, source and purchase ID. I keep the first event ID and Kafka position, and compare normalized timestamp, version/type, tenant, source, purchase, original campaign, amount and currency independently of delivery ID. I compare all canonical event fields for receipt reuse. |
+| A / OWN · C3/C4/C7 and AC2/AC5/AC11 · `src/ledger/purchase-ledger.ts`, `src/messaging/financial-pipeline.ts` | I put the receipt and any new effect in one snapshot transaction with majority journaled commit. I use the driver's transaction and unknown-commit retry behavior and retry unique-key races in a fresh transaction to compare the winning data. I treat an identical purchase under a fresh event ID as a new receipt for one existing effect. I hold the Kafka offset on conflict or failed durability. |
+| A / OWN · C5 and AC1/AC10 · `src/reporting/purchase-report.controller.ts`, `src/ledger/purchase-ledger.ts` | I read committed effects for the credential scope in a MongoDB snapshot and sum individually safe amounts as BigInt. I return the USD minor-unit total as a decimal string for both small and large totals. I name the endpoint for confirmed purchase revenue. |
+| C / UNDERSTAND · C6 and AC7–AC9 · legacy receipt collection and `docs/RUNBOOK.md` | I keep older receipts intact. If a future delivery refers to a purchase with a receipt but no ledger effect, I hold its position for owner review. A scoped purchase lookup on receipt fields makes that boundary apply even to a fresh event ID. I leave historical migration and replay to later owner review. |
+| B / COLLABORATE · C7 and AC5/AC11 · `test/e2e/`, `test/integration/`, `test/day3/`, `test/fixtures/` | I verify live offsets, first-write preservation, duplicate outcomes, a real transaction rejection and C01 coverage with independently named fixtures. I preserve the distinct campaign length checks and isolate compatibility cases from financial identity conflicts. |
+| B / HANDOFF/VERIFY · C8 and AC12 · `PROGRESS.md`, `docs/EVIDENCE.md`, `docs/HANDOFF.md` | I record commands and observed results, separate AI time from learner effort, and leave learner debugging and failure defense for independent practice. I keep refund criteria AC3/AC4/AC6 and later recovery criteria AC7–AC9 open. |
+
+## P2-T02 guided walkthrough
+
+| Source and responsibility | First-person TryClaim in 100% CHEAT MODE |
+| --- | --- |
+| A / OWN · `parsePurchaseEvent`, `purchaseKey`, `eventKey` | I receive the $100 purchase with its version 1 event ID and purchase ID. I normalize the timestamp but preserve the campaign and amount. A payment publisher can generate a new event ID for the same purchase. I check the event ID for delivery integrity and the purchase ID for financial integrity. |
+| A / OWN · `PurchaseLedger.persist` | I look up the immutable receipt, then the immutable effect, inside a transaction. A new purchase requires both writes. An unchanged event requires neither write. A new event ID for the same business fields adds only a receipt. A changed field causes a conflict before either record can be rewritten. |
+| A / OWN · `FinancialPipeline.persistThenCommit` | I wait for MongoDB to confirm the transaction before I commit the next offset. If the driver retries an uncertain commit, the worker waits for its result. If a unique key race has a winner, I reread in a fresh transaction and compare the winner before declaring a duplicate. If a conflict or persistence error reaches the worker, I leave that position unfinished. |
+| A / OWN · `ReportingGuard`, `PurchaseReportController`, `PurchaseLedger.confirmedTotal` | I authenticate the report with a read credential, check any requested scope against it, and query only its academy and source. I add each USD minor-unit amount using BigInt and serialize the result as a decimal string. An academy that confirmed one $100 purchase sees `"10000"`. |
+| B / COLLABORATE · `test/integration/purchase-ledger.test.ts`, `test/e2e/purchase-report.test.ts` | I ask a reviewer to follow one receipt and one effect from HTTP to the committed Kafka position, then check both documents after a competing delivery. I can point to MongoDB rejecting the effect insert after it acknowledged the earlier transactional receipt insert, and to the empty collections after rollback. |
+| C / UNDERSTAND · historical coverage and later recovery | I treat an old receipt without an effect as a coverage decision. I hold a matching delivery for review and preserve the earlier data. Published Kafka history and old receipts would need a separately authorized reconciliation plan. |
+| B / HANDOFF/VERIFY · `docs/EVIDENCE.md`, `PROGRESS.md` | I can distinguish locally observed results from the open owner acceptance, production and independent-practice evidence. |
+
+## Independent coding handoff (30 minutes)
+
+The owner later authorized the coding portion as guided AI-assisted
+work in 100% CHEAT MODE. The original assignment and estimate are
+recorded below. Independent coding proficiency remains unassessed and
+learner time was unreported. Start at the [separate debugging exercise](#separate-independent-debugging-exercise).
+
+**Business requirement.** Academy finance needs the number of distinct
+confirmed purchases alongside confirmed USD purchase revenue. Add a
+`confirmedPurchaseCount` decimal string to the existing report. It should
+reflect the same durable snapshot and academy/source scope as `amountMinor`.
+
+**Affected files.** Trace the change through `src/ledger/purchase-ledger.ts`,
+`src/messaging/financial-pipeline.ts`, and
+`src/reporting/purchase-report.controller.ts`. Extend the report assertions in
+`test/e2e/purchase-report.test.ts` and update the example in `docs/RUNBOOK.md`.
+
+**Acceptance.** An empty authorized scope returns count `"0"`. The first
+$100 purchase returns count `"1"`. Both identical redelivery and a fresh
+delivery event ID for the same purchase keep count `"1"`. In the existing
+two-academy case, academy A returns count `"2"` and academy B returns
+count `"1"`. After the rejected conflict, both counts and both amounts
+stay stable. Missing read authority and scope mismatches retain their
+current status codes.
+
+| Source and independent responsibility | First-person TryClaim |
+| --- | --- |
+| A / OWN · report contract and ledger read (20 minutes) | I evolve the report contract and prove that the new count describes purchase effects in the same read as revenue. |
+| B / HANDOFF/VERIFY · isolated report test and runbook (10 minutes) | I run the checks, read the final response for each academy, and record the actual commands, results and elapsed time. |
+
+From the project root with the existing Compose services available for
+local verification, use the approved runtime and isolated fixtures.
+
+```bash
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+npm run typecheck
+npm run test:unit
+npm run test:integration
+npm run test:e2e
+```
+
+| Source and responsibility | First-person TryClaim in 100% CHEAT MODE |
+| --- | --- |
+| A / OWN · `PurchaseLedger.confirmedTotal` | I count each confirmed purchase effect in the same snapshot where I add its revenue. When a new event ID refers to the same purchase, the extra receipt leaves both values unchanged. |
+| B / COLLABORATE · `test/e2e/purchase-report.test.ts` | I verify that academy A sees `"9007199254750991"` and `"2"`, and academy B sees `"20000"` and `"1"`, before and after the rejected purchase conflict. |
+| C / UNDERSTAND · historical coverage and ambiguous commits | I can explain the scope of the confirmed purchase report and distinguish database durability from Kafka's recorded position. |
+| B / HANDOFF/VERIFY · debugging and failure defense below | I use the isolated exercise evidence to perform and record my own debugging and failure defense. |
+
+### Separate independent debugging exercise
+
+Use the isolated report test logs. Trace a same-purchase delivery with a
+fresh event ID across the receipt, purchase effect, report and committed
+position. Record the identifiers and expected counts at each step. If the
+count comes out as two, locate the read that counted the extra receipt and
+demonstrate the correction with the report fixture. Record your debugging
+time separately.
+
+### Separate catastrophic failure defense
+
+Suppose MongoDB loses the commit response after the worker sends the
+transaction commit and before Kafka advances. Explain what can already be
+durable, how the commit retry and immutable identities constrain the outcome,
+and what the worker must do if the outcome stays uncertain. Use MongoDB
+documents, worker diagnostics and Kafka group positions to distinguish an
+unfinished offset from a committed one. Keep the defense to reasoning and
+read-only inspection of isolated evidence. A live ambiguous-commit failure
+injection and an operational replay require separate authorization.
+
+## Day 3 closeout and owner review
+
+The owner accepted the bounded purchase ledger and deterministic reporting
+with caveats. Both Day 3 entry gates remain satisfied and P2-T01-C01
+remains accepted. The tracker is idle. The learner diagnostic is complete
+as guided hands-on read-only diagnosis. The ambiguous-commit defense is
+complete as guided conceptual review. Independent coding and debugging
+proficiency remain unassessed, and learner elapsed time was unreported.
+The earlier exercise instructions record the original assignment.
+[Owner acceptance and diagnostic verification](EVIDENCE.md#p2-t02-owner-acceptance-and-day-3-closeout)
+
+| Source and responsibility | First-person TryClaim |
+| --- | --- |
+| A / OWN · `src/ledger/purchase-ledger.ts`, `src/reporting/purchase-report.controller.ts` · C4/C5 | I can show finance one durable effect per confirmed purchase and both report values from the same authorized snapshot. I describe the coverage as purchases recorded by this ledger. |
+| B / COLLABORATE · retained `e2e.log` and Kafka snapshot · C3/C7, AC5/AC11 | I read 5 as the next position, locate the conflicting purchase at that offset and show that offset 6 also remains unfinished. I can separate that observed conflict from the conceptual ambiguous-commit defense. |
+| C / UNDERSTAND · historical coverage and operational recovery · C6 | I carry the migration decision, ambiguous commits, restart redelivery, replay and delayed refunds into the appropriate owner review. |
+| B / HANDOFF/VERIFY · tracker, evidence and publication review · C8, AC12 | I keep P2-T03 pending, distinguish local evidence from future CI and production observations, and review the files proposed for GitHub before publication. |
+
+### Proposed Day 4 entry checkpoint
+
+1. Confirm the owner-reviewed Day 3 source and caveats against the local
+   baseline, including the accepted C01 path and the verified scoped
+   purchase report. Confirm the tracker is idle before requesting a
+   Day 4 implementation decision.
+2. Propose an isolated P2-T03 verification plan for AC7 interruption after
+   durable persistence and before Kafka commit, AC9 delayed refunds, and
+   AC10 tenant boundaries. Include the refund prerequisites and identify
+   which refund, replay and historical migration decisions require owner
+   scope review. This is an entry proposal. P2-T03 stays pending.
+3. Review the GitHub publication candidate against local `origin/main`
+   at `7195fbb69eea244d031c6cf9ed9066fcf04dd902`. The candidate includes
+   the accepted C01 correction, the bounded P2-T02 source and tests, and
+   their tracker and documentation. Keep credentials and ignored runtime
+   logs local, retain approved architecture bytes, and describe the
+   remaining assets and remote CI as outstanding. Confirm the file set,
+   destination and any commit, push or CI authorization with the owner
+   at the publication checkpoint.

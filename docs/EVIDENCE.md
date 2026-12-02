@@ -208,3 +208,867 @@ The original 600-minute budget and approved implementation, architecture and
 technology scope remain in force.
 
 Owner acceptance documentation recorded 1m 02s of AI-assisted time from 12:49:11 to 12:50:13 on December 1 in Panama. Cumulative recorded AI-assisted time is 21m 39s. The recorded balance at closeout is 128m 21s of the Day 2 allocation and 578m 21s overall. These balances exclude unreported learner elapsed time. Day 3 retains its 150-minute allocation.
+
+## Day 3 entry gate verification
+
+December 2, 2026 in America/Panama. The owner authorized the two
+investigations. Before edits, `git status --short --branch` returned only
+`## main...origin/main` and `git rev-parse HEAD` returned
+`7195fbb69eea244d031c6cf9ed9066fcf04dd902`. The origin was
+`https://github.com/CEAG0712/revenue-learning-analytics.git`. Historical
+Day 2 evidence above refers to its original baseline. P2-T02 remains pending.
+
+The academy purchase responsibility maps directly to C1–C3, C7 and C8
+and provides bounded C4/C6 evidence for event conflicts and unfinished
+positions. C5 remains designed. The approved source, financial invariants,
+architecture assets, retained input and existing group positions were
+preserved. The focused changes are the endpoint assertions in
+`test/e2e/admission.test.ts` and the isolated probe in
+`test/day3/campaign-compatibility.test.ts`. The documentation checkpoint
+is in PROGRESS.md, EVIDENCE.md and HANDOFF.md. The owner review bounds all
+corrective implementation and ticket-state changes.
+
+### Commands and environment
+
+Darwin ARM64 host, Docker Desktop 4.99.0, Docker Engine 29.9.3 (Linux ARM64),
+Compose v5.7.0, Node.js 24.23.0, npm 11.21.3, KafkaJS 2.2.4, pinned Kafka
+4.3.2 and MongoDB 7.0.48. The pinned lockfile matched SHA-256
+`35051cb3011215899fbedbfc979b60a093d9eddc103083a45a228f4fc4089bcf`.
+Kafka and MongoDB used loopback ports 19092 and 27018. Apps in the tests
+bound ephemeral loopback ports using generated local credentials.
+Port 3000 had no listener during preflight.
+
+```bash
+git status --short --branch
+git rev-parse HEAD
+git remote get-url origin
+uname -sm
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+export npm_config_cache="$PWD/.runtime/npm-cache"
+node --version
+npm --version
+shasum -a 256 -c .runtime/lockfile.sha256
+docker compose ps -a
+docker version
+docker compose version
+docker compose config --quiet
+docker volume ls --filter label=com.docker.compose.project=p2-revenue-learning-analytics
+docker compose ps -aq
+docker compose start kafka mongodb
+docker compose ps -a
+node .runtime/day3/retained-scan.cjs 2>&1 | tee .runtime/day3/retained-before.log
+(npm run typecheck && npm run test:unit && npm run test:integration && npm run test:e2e) 2>&1 | tee .runtime/day3/live-regression.log
+(npm run build && node --test dist/test/day3/campaign-compatibility.test.js) 2>&1 | tee .runtime/day3/campaign-compatibility.log
+node .runtime/day3/retained-scan.cjs .runtime/day3/retained-before.log > .runtime/day3/retained-after.log 2>&1
+```
+
+Inspected `package.json`, `scripts/infra.sh`, `scripts/preflight.sh`,
+`compose.yaml`, the runbook and the application, fixtures and assertions
+before running the relevant commands. Direct Compose `start` preserved
+the existing containers and their configuration. The startup script's
+`up` path includes Compose reconciliation and create-or-initialize operations.
+The sandbox denied Docker socket and local Node loopback access. The
+inspected commands completed with scoped escalation. The optional
+container tooling check found Java 21 and exited 127 at `command -v jshell`.
+The scan used the pinned host KafkaJS client.
+
+### Gate 2 retained snapshot, before creating any Day 3 fixtures
+
+The local scan used KafkaJS Admin topic listing, group listing, ListOffsets
+and OffsetFetch with resolution disabled. It fetched directly from each
+partition leader using KafkaJS 2.2.4's internal broker Fetch path. The
+fetches used explicit positions, read-uncommitted isolation, a 250 ms broker
+wait and a 1 MiB fetch size request. Global scan caps were 30 seconds,
+100 fetches and 10,000 records, with a 4-second Kafka request timeout and one
+retry. The scan stopped at the snapshotted high offset, with no consumer
+membership, offset commits or resets. Both snapshots agreed. The scan
+covered all 15 original partitions and all 11 original offsets in five
+nonempty-partition fetches. `__consumer_offsets` was visible in the
+inventory and used through the broker's committed-offset API.
+
+| Financial topic | Corresponding processing group | Partition 0 beginning / end / committed next | Historical offsets | Unprocessed offsets |
+| --- | --- | --- | --- | --- |
+| `financial.events.v1` | `p2-financial-consumer` | 0 / 1 / 1 | 0 | None |
+| `financial.events.v1.6ca29e609b04` | `p2-financial-consumer-6ca29e609b04` | 0 / 1 / 1 | 0 | None |
+| `financial.events.v1.f5ee718c957c` | `p2-financial-consumer-f5ee718c957c` | 0 / 3 / 1 | 0 | 1–2 |
+| `financial.events.v1.f717b01afc8f` | `p2-financial-consumer-f717b01afc8f` | 0 / 3 / 1 | 0 | 1–2 |
+| `financial.events.v1.faea3bff3340` | `p2-financial-consumer-faea3bff3340` | 0 / 3 / 1 | 0 | 1–2 |
+
+Every partition 1 and 2 had beginning 0, end 0 and no committed position.
+All 11 records were parseable JSON, schema version 1, and contained
+a 10-character campaign identifier, consistent with the original
+purchase fixture. Zero records had a 33–64 character campaign
+identifier. Five records were historical relative to their group commits.
+The six unprocessed records were two records each on three previously
+isolated test topics. These contained `evt_001` at offset 1 and
+`evt_following` at offset 2. Default-topic backlog was zero.
+The scan describes local retention at the snapshot. Expired data and
+other environments are outside its coverage.
+
+### Gate 1 · PASS
+
+`npm run typecheck` exited 0. Jest reported 18/18 unit tests. The live
+dependency suite reported 2/2. The Kafka metadata showed broker/controller
+1 at `127.0.0.1:19092` and leader, replica and in-sync replica 1 in all
+three partitions. MongoDB reported 7.0.48 and a writable `rs0` primary.
+The transaction probe in `p2_analytics_b4cbf8b4b344` observed two committed
+documents and zero aborted documents. The live end-to-end suite reported
+1/1 in the final run.
+
+| Endpoint input | Output and durable evidence |
+| --- | --- |
+| No credential with the `academy_001` purchase | HTTP 401. |
+| Valid `academy_002` credential with the `academy_001` purchase | HTTP 403. |
+| Authorized purchase with `amountMinor: -100` | HTTP 400. |
+| Authorized purchase with campaign ID `A` repeated 33 times | HTTP 400. Before and after the four rejected requests, all partition beginning and end offsets were 0. |
+| Authorized version 1 `evt_001`, payment source `payments`, purchase `purchase_001`, campaign ID `A` repeated 32 times, 10,000 USD minor units, `2026-12-01T15:00:00Z` | HTTP 202 with `{"status":"admitted","eventId":"evt_001"}`. Source awaits KafkaJS `producer.send` with `acks: -1` and a 5,000 ms send timeout. Real broker position was partition 0, offset 0. Partition ends were [1, 0, 0]. |
+| Same identity at 10,001 minor units, then original amount with `evt_following` | Both admissions returned 202. The worker reported `Conflicting immutable event identity` at partition 0 offset 1, stopped, and readiness returned 503. Partition 0 end was 3 and its committed next offset stayed 1. MongoDB held exactly the original record. |
+
+The final topic was `financial.events.v1.4f242793f455`, processing group
+`p2-financial-consumer-4f242793f455` and database
+`p2_analytics_4f242793f455`. The `purchase_integration_records` collection
+held exactly the canonical purchase, with ID
+`["academy_001","payments","evt_001"]`, normalized timestamp
+`2026-12-01T15:00:00.000Z` and the original 32-character campaign ID.
+The configured client write concern in `FinancialPipeline` is
+`{ w: 'majority', journal: true }`. The application logged
+`integration_record_durable` before `processing_offset_committed` and
+Kafka Admin independently returned the committed next position 1. The write
+concern evidence is source configuration plus the observed write outcome on
+the single-node replica set. The wire command and multi-node durability
+remain unmeasured.
+
+### Gate 2 · FAIL
+
+`EventsController.admit` and `FinancialPipeline.persistThenCommit` both
+use `parsePurchaseEvent`. The current version 1 campaign regex accepts
+1–32 characters from `[A-Za-z0-9_-]`. The earlier shared identifier rule
+accepted 1–64. The consumer parses and validates before checking the key
+or attempting MongoDB. Invalid input raises non-retriable
+`Invalid purchase record`. The worker clears assignment readiness on
+crash or stop. The commit call follows persistence and advances to the
+record offset plus one only after the required outcome.
+
+Each case used a distinct topic `financial.events.v1.<suffix>`, group
+`p2-financial-consumer-<suffix>`, and database `p2_analytics_<suffix>`.
+Inputs were the `academy_001` version 1 payment purchase fixture,
+`eventId: evt_campaign_<length>`, `purchaseId: purchase_001`,
+10,000 USD minor units, `2026-12-01T15:00:00.000Z` and campaign ID
+`A` repeated the indicated number of times. All fixtures began with
+partition beginnings and ends [0, 0, 0], no committed offsets, and
+HTTP readiness 200. KafkaJS reports missing targeted commits as `-1`.
+
+| Length | Fixture suffix | HTTP admission | Consumer and MongoDB outcome | Partition 0 beginning / end / committed next |
+| --- | --- | --- | --- | --- |
+| 32 | `1b347cc2757a` | 202 | Readiness 200. One integration record, with the complete campaign ID and broker offset 0. | 0 / 1 / 1 |
+| 33 | `ae3d064e2e74` | 400, unchanged broker positions | Direct Kafka record caused `Invalid purchase record` at offset 0. Readiness 503. Zero integration records. | 0 / 2 / none |
+| 64 | `e70565ca9427` | 400, unchanged broker positions | Direct Kafka record caused `Invalid purchase record` at offset 0. Readiness 503. Zero integration records. | 0 / 2 / none |
+| 65 | `e67558215c7c` | 400, unchanged broker positions | Same worker failure at offset 0 in the negative control outside both rules. Readiness 503. Zero integration records. | 0 / 2 / none |
+
+In the rejected HTTP cases, readiness remained 200 and MongoDB remained
+empty until the direct publish. The isolated producer sent the probe and a
+valid 32-character `evt_following_<length>` with the same purchase key to
+partition 0, with `acks: -1`. Kafka returned `errorCode: 0` and
+`baseOffset: "0"`. The following purchase at offset 1 stayed unfinished.
+Partitions 1 and 2 remained empty and uncommitted throughout. The
+diagnostic suite reported 4/4 because it asserts the observed baseline
+behavior. The 33- and 64-character cases fail the backward-compatibility
+gate despite the absence of matching records in the original local scan.
+
+The first diagnostic run exposed an ordering assumption in the test:
+KafkaJS returned partition offsets in different orders. Its two failing
+assertions were corrected by sorting reads by partition in the tests.
+All final suites passed their assertions. The log also contains a Node
+`TimeoutNegativeWarning` from the Kafka path. Successful outcomes were
+observed with the warning present. The warning's source was outside the
+investigation. Initial and final logs are retained under
+`.runtime/day3/`. The final post-test scan covered 31 records across 15
+nonempty partitions including both sets of Day 3 fixtures. It verified the
+five original topic position sets and five original group commit sets
+against the initial snapshot and checked that its own scan left
+all positions unchanged.
+
+### Corrective ticket proposal · owner approval required
+
+| Option | Compatibility and scope |
+| --- | --- |
+| Admission-specific validation | Apply the 32-character rule at authenticated HTTP admission. Preserve the current alphabet, the other input checks and the existing rejection order. This enforces the current producer policy and allows the wire parser to reflect the established version 1 format. On its own, moving the check without restoring the historical parser would leave existing records blocked. |
+| Historical version 1 compatibility | Allow 1–64 characters only in the version 1 wire contract while pairing it with the 32-character admission rule. Keep the identifier verbatim and preserve canonical payloads, keys, MongoDB durability and post-write commits. This is the smallest justified pairing for a producer policy change on the existing wire shape. |
+| Explicit schema versioning | Preserve version 1 reads and introduce a version 2 wire contract if the shorter identifier must be a new wire invariant. This requires version dispatch, producer migration and mixed-version verification. The observed Day 3 issue calls for a compatibility correction within the existing wire shape. |
+
+Proposed ticket scope is those two validation boundaries and focused tests
+only. Verify that HTTP still accepts 32 and rejects 33, 64 and 65 with no
+Kafka delta. Verify that isolated wire records of lengths 33 and 64 keep
+their exact IDs, persist before commit, preserve readiness, and allow a
+following valid purchase to advance. Verify 65 remains invalid, with
+existing conflict and unfinished-position assertions intact. Keep the
+default topic, retained records and positions outside the execution path.
+The residual risk is a historical wire record within the old length range
+that can halt a worker and strand later purchases. The local snapshot
+places no bound on this risk in other environments.
+
+### Evidence classifications and shutdown
+
+C1, C2 and the local position/diagnostic portions of C3 and C7 have refreshed
+VERIFIED evidence. C3 recovery remains PARTIAL. C4 and C6 remain DEFERRED,
+with their existing narrow conflict and unfinished-position observations.
+C5 remains DESIGNED. C8 remains PARTIAL. AC11 is VERIFIED locally.
+AC5, AC7, AC10 and AC12 remain PARTIAL. AC1–AC4, AC6, AC8 and AC9 remain
+DEFERRED. The synthetic cases are SIMULATED inputs with VERIFIED local
+observations. CI execution, production scale, business impact, independent
+practice and the other owner acceptance caveats remain open.
+
+```bash
+docker compose stop kafka mongodb
+docker compose ps -a
+docker compose ps -aq
+docker volume ls --filter label=com.docker.compose.project=p2-revenue-learning-analytics
+docker inspect --format '{{.Name}} {{.State.Status}} {{.State.ExitCode}} {{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}' 7e2d52b6c7e993705787ed7930cf876083054b61e5632c87e2fd89592f98a1da 4fad4d8bd2cd96c8860ef2e4d1266c6f50fef14c0abcd0792c296e152e7b4174
+```
+
+Both original container IDs matched. Kafka returned to Exited (143) and
+MongoDB to Exited (0). The same named P2 data volumes remained mounted
+at `/var/lib/kafka/data` and `/data/db`, respectively. Isolated synthetic
+fixtures remain available for evidence.
+
+AI-assisted execution through the shutdown verification checkpoint was
+**5m 19s**, 12:31:52–12:37:11 on December 2 in Panama. Learner time for this
+execution was **0m**. The prior guided learner time remains unreported.
+Independent learner validation and debugging remain for the learner.
+The evidence and handoff review checkpoint at 12:38:34 brought this Day 3
+recorded AI-assisted window to **6m 42s**, including execution.
+
+## P2-T01-C01 historical compatibility correction
+
+December 2, 2026 (America/Panama). The owner authorized the bounded
+correction at accepted revision `7195fbb69eea244d031c6cf9ed9066fcf04dd902`.
+`main` had the uncommitted Day 3 tests and documentation at intake.
+The earlier Day 3 FAIL and its diagnostic remain historical evidence.
+The corrective fixtures are synthetic. P2-T02 remains pending.
+
+### Source and authorization
+
+`src/events/purchase-event.ts` restores `@Matches(identifier)` for
+`PurchasePayload.campaignId`. This uses the original ASCII identifier
+alphabet and 1–64 length bounds for version 1. In
+`src/events/events.controller.ts`, `EventsController.admit` rejects campaign
+lengths over 32 with the existing HTTP 400 message after parsing and
+before the tenant/source scope check. The guard still authenticates first.
+The parser preserves the exact ID and performs the same canonicalization.
+`FinancialPipeline.persistThenCommit` retains its existing key check,
+immutable comparison, journaled majority write and offset commit after the
+durable result. No schema version change was needed.
+
+The two application changes address C1–C3 and C7 through AC10 and AC11.
+The same live run retains the narrow conflict and unfinished-position
+evidence for C4/C6 and AC5/AC7. C5 stays designed, and C8/AC12 records
+the verification and its limits. Sources and test plan were recorded before
+RED in `.runtime/day3/c01/change-scope.md`.
+
+### Commands and RED evidence
+
+The host used Darwin ARM64 with the project-local Node.js 24.23.0,
+npm 11.21.3 and the verified pinned lockfile. Docker Engine 29.9.3 on
+Linux ARM64 and Compose v5.7.0 used the same pinned Kafka 4.3.2 and
+MongoDB 7.0.48 containers. Listeners were `127.0.0.1:19092` and
+`127.0.0.1:27018`. Test applications bound ephemeral loopback ports.
+
+```bash
+git status --short --branch
+git rev-parse HEAD
+docker compose ps -a
+docker compose ps -aq
+docker volume ls --filter label=com.docker.compose.project=p2-revenue-learning-analytics
+docker compose config --quiet
+docker version --format '{{.Server.Version}} {{.Server.Arch}}'
+docker compose version
+docker compose start kafka mongodb
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+export npm_config_cache="$PWD/.runtime/npm-cache"
+node --version
+npm --version
+shasum -a 256 -c .runtime/lockfile.sha256
+node .runtime/day3/retained-scan.cjs .runtime/day3/retained-before.log > .runtime/day3/c01/kafka-before.log 2>&1
+node .runtime/day3/c01/mongo-snapshot.cjs > .runtime/day3/c01/mongo-before.json
+git diff --exit-code HEAD -- src
+npm run test:unit > .runtime/day3/c01/unit-red.log 2>&1
+node --test dist/test/day3/campaign-correction.test.js > .runtime/day3/c01/live-red.log 2>&1
+npm run build
+node --test --test-name-pattern='length (33|64)$' dist/test/day3/campaign-correction.test.js > .runtime/day3/c01/distinct-purchase-red.log 2>&1
+git diff --exit-code HEAD -- src
+```
+
+RED ran before application edits. Unit exited 1 with 22 passed and two
+failures at 33 and 64. The initial live suite exited 1 with four passed
+and two failed at the same lengths. The follow-up RED run confirmed both
+failures with a distinct following purchase routed to the same partition.
+The worker rejected each historical record at partition 0 offset 1 with
+`Invalid purchase record`. Readiness was 503, only the seed record was
+stored, and the group stayed at committed next position 1 while Kafka end
+was 3. HTTP still rejected both lengths with zero broker delta.
+The original Day 3 compatibility probe and logs remain preserved. That
+probe intentionally asserts the earlier worker rejection, and C01 uses
+`test/day3/campaign-correction.test.ts` for current compatibility.
+
+### GREEN commands
+
+```bash
+set -o pipefail
+(npm run typecheck && npm run test:unit && npm run test:integration && npm run test:e2e) 2>&1 | tee .runtime/day3/c01/regression-green.log
+node --test dist/test/day3/campaign-correction.test.js > .runtime/day3/c01/compatibility-green.log 2>&1
+node .runtime/day3/retained-scan.cjs .runtime/day3/c01/kafka-before.log > .runtime/day3/c01/kafka-after.log 2>&1
+node .runtime/day3/c01/mongo-snapshot.cjs .runtime/day3/c01/mongo-before.json > .runtime/day3/c01/mongo-after.json
+cmp .runtime/day3/c01/mongo-before.json .runtime/day3/c01/mongo-after.json
+shasum -a 256 -c .runtime/day3/c01/preserved.sha256
+git diff --check
+```
+
+### Gate 1 · PASS after C01
+
+Type check exited 0, unit passed 24/24, live integration passed 2/2 and
+end-to-end passed 1/1. Kafka broker 1 led all three partitions with one
+in-sync replica each. MongoDB 7.0.48 reported a writable `rs0` primary.
+The transaction probe in `p2_analytics_01fc8e065edb` showed two committed
+documents and zero aborted documents visible.
+
+On `financial.events.v1.f35238664314`, missing credentials, cross-tenant
+admission, invalid amount and length 33 returned 401, 403, 400 and 400.
+All three partition positions were unchanged after these submissions.
+The length 32 fixture returned 202 after the configured Kafka
+acknowledgment, wrote 10,000 USD minor units in
+`p2_analytics_f35238664314.purchase_integration_records` at partition 0
+offset 0, and advanced `p2-financial-consumer-f35238664314` to 1. The
+durable event log preceded the commit log. The client remains configured
+with `{ w: 'majority', journal: true }`. The conflicting event at
+offset 1 stopped the worker, held the commit at 1, and left the original
+document intact while the broker end reached 3.
+
+### Gate 2 · PASS after C01
+
+The compatibility suite exited 0 with 6/6 passed. Each case used topic
+`financial.events.v1.<suffix>`, group `p2-financial-consumer-<suffix>`,
+and database `p2_analytics_<suffix>`. The probe IDs were generated as
+`'aB_9-'.repeat(13).slice(0, length)`. The purchase fixture used
+`academy_001`, `payments`, version 1, `purchase_001`, 10,000 USD minor
+units and `2026-12-01T15:00:00.000Z`. Event IDs were `evt_http_<length>`,
+`evt_historical_<length>` and `evt_following_<length>`. The following
+event used distinct purchase `purchase_002` and the production purchase
+key partitioner routed it to the same partition.
+
+| Campaign length | Fixture suffix | HTTP | Historical worker outcome | Partition 0 beginning / end / committed next | MongoDB records |
+| --- | --- | --- | --- | --- | --- |
+| 0 | `de9db7d1171f` | 400 | Stopped at offset 1, readiness 503 | 0 / 3 / 1 | 1, seed only |
+| 1 | `176fd90e2276` | 202 | Historical and following purchases processed, readiness 200 | 0 / 3 / 3 | 3 |
+| 32 | `812741fa53dc` | 202 | Historical and following purchases processed, readiness 200 | 0 / 3 / 3 | 3 |
+| 33 | `75f8865ac7cb` | 400 | Historical and following purchases processed, readiness 200 | 0 / 3 / 3 | 3 |
+| 64 | `376cf9b5cdde` | 400 | Historical and following purchases processed, readiness 200 | 0 / 3 / 3 | 3 |
+| 65 | `74cfb9136541` | 400 | Stopped at offset 1, readiness 503 | 0 / 3 / 1 | 1, seed only |
+
+Each fixture started ready with empty partitions and missing group
+commits. HTTP 400 left every broker and group position unchanged,
+readiness at 200, and MongoDB empty. When needed, a valid seed with
+`evt_seed_<length>` and `campaign_A` was then admitted at offset 0.
+The fresh producer sent the historical and following records as one
+same-partition batch with `acks: -1`. Kafka returned base offset 1 and
+error code 0. For successful consumption the test compared each complete
+canonical event and integration document, including the exact ID, and
+asserted one durable log followed by one commit log per record. For
+lengths 0 and 65 MongoDB held the seed only and the following record at
+offset 2 remained unfinished. Partitions 1 and 2 held no records or commits.
+
+### Retained comparison, shutdown and scope
+
+The pre-C01 read-only Kafka snapshot covered 31 records, 15 topics, 45
+partitions and 15 relevant groups. The four 33–64 character records present
+at C01 intake were synthetic leftovers from the original Day 3 diagnostics.
+They were at partition 0 offset 0 with no commits in groups whose suffixes
+were `2a4bee0db0da`, `ae3d064e2e74`, `ddcaed07e714` and
+`e70565ca9427`. The default group had partition 0 beginning 0, end 1,
+commit 1, and two empty partitions. The final read-only scan covered 76
+records across 30 topics, including new RED and GREEN fixtures. It matched
+all original topic and group positions. No existing processing group
+membership was used for either scan.
+
+The MongoDB observer read all regular collections in the original P2
+databases. It sorted documents by `_id`, limited each collection to
+1,000 documents and compared document counts and SHA-256 hashes of
+canonical Extended JSON. All 19 documents across 19 collections in
+14 databases matched, including the default integration record.
+`cmp` exited 0. Both JSON snapshots had SHA-256
+`ba9b4fe37d52770ea495619cc48838adfd9a247572f564408284001c4d66d4b5`.
+The snapshots establish equality of the original local records observed
+before and after. The new validation behavior was exercised only in
+isolated fixtures. Malformed wire records can still stop processing by
+design. Production, other environments, expired retention and recovery
+after process interruption were outside the run. The known Kafka-path
+`TimeoutNegativeWarning` appeared in successful local runs.
+
+```bash
+docker compose stop kafka mongodb
+docker compose ps -a
+docker compose ps -aq
+docker volume ls --filter label=com.docker.compose.project=p2-revenue-learning-analytics
+docker inspect --format '{{.Name}} {{.State.Status}} {{.State.ExitCode}} {{range .Mounts}}{{.Name}}:{{.Destination}} {{end}}' 7e2d52b6c7e993705787ed7930cf876083054b61e5632c87e2fd89592f98a1da 4fad4d8bd2cd96c8860ef2e4d1266c6f50fef14c0abcd0792c296e152e7b4174
+```
+
+The same Kafka and MongoDB containers returned to Exited (143) and
+Exited (0) with the original volume mounts. New synthetic fixtures were
+retained for local evidence. The default application consumer stayed
+stopped. Hash verification preserved both earlier Day 3 test files,
+the pipeline and the primary architecture SVG. The architecture
+directory, dependencies, Compose configuration, and tracker matched HEAD.
+
+C1, C2, and the local C3/C7 portions retain VERIFIED evidence. C3 recovery
+remains PARTIAL. C4 and C6 remain DEFERRED, C5 remains DESIGNED and C8
+remains PARTIAL. AC11 retains VERIFIED local evidence. AC5, AC7, AC10 and
+AC12 remain PARTIAL. AC1–AC4, AC6, AC8 and AC9 remain DEFERRED. The
+original 600-minute budget and owner acceptance caveats remain in force.
+The next action is owner review. P2-T02 remains pending.
+
+AI-assisted execution through verified infrastructure restoration was
+**4m 45s**, 12:40:53–12:45:38 on December 2 in Panama. Learner time was
+**0m** for this correction. The independent exercise is in the handoff
+and awaits the learner.
+The evidence and handoff checkpoint at 12:46:32 brought the recorded
+C01 AI-assisted window to **5m 39s**, including execution.
+
+## P2-T01-C01 owner acceptance
+
+On December 2, 2026 in America/Panama the owner recorded **ACCEPT** for
+the bounded correction at baseline `7195fbb69eea244d031c6cf9ed9066fcf04dd902`
+plus the verified, uncommitted Day 3 and C01 changes. The acceptance message
+is the source of authority. Gate 1 and Gate 2 are both satisfied. The initial
+Day 3 failure and C01 RED remain evidence of the previous code.
+
+The owner accepted the 1–32-character permitted alphabet rule at new HTTP
+admission and the original 1–64-character version 1 Kafka contract, with
+historical IDs preserved verbatim. The accepted run recorded a passing type
+check, 24 unit tests, two live integration tests, one end-to-end test and
+six compatibility cases. All 19 original MongoDB documents and original
+Kafka positions matched. The same containers and volumes returned to the
+original stopped state. The corrective diff was reviewed with the learner.
+This acceptance checkpoint records prior operations and the owner's decision.
+
+### Guided conceptual review · C8 / AC12
+
+The owner reported a 100% CHEAT MODE guided source review for a valid
+34-character campaign ID under version 1. The initial event was a $100
+purchase and the related $120 record used the same immutable event identity.
+The exact scratch scenario was unexecuted. The table records predictions
+explained through application source.
+
+| Source and responsibility | First-person TryClaim and predicted outcome |
+| --- | --- |
+| A / OWN · `EventsController.admit` | I reject the new HTTP submission with **400** because the campaign ID exceeds the current HTTP length limit. |
+| A / OWN · `parsePurchaseEvent` and `FinancialPipeline.persistThenCommit` | I can process the 34-character ID from the historical record. The first Kafka record leaves **one** MongoDB integration record with **$100**. The conflicting **$120** record fails the immutable comparison and leaves the original amount intact. |
+| B / HANDOFF/VERIFY · Kafka and `GET /health/ready` | I expect a broker end of **2**, a committed next offset of **1**, and readiness **503** after the predicted consumer failure. |
+| C / UNDERSTAND · AC12 practice classification | I can explain the path from source. This was guided conceptual review. Independent coding and debugging proficiency remain unassessed. |
+
+Learner elapsed time was unreported. These predictions supplement C8/AC12
+guided practice evidence. They do not add live verification.
+
+### Documentation and tracker verification
+
+The tracker records P2-T01 as `accepted_with_caveats` and its nested C01
+as `accepted`. `active_task_id` is `null` and P2-T02 through P2-T04
+are pending. The legacy preflight source expects active P2-T01 and uses
+`status !== "pending"` to identify active work. The first assertion
+would fail with the accepted tracker. The second would still return
+P2-T01, treating the accepted foundation as active. A future authorized
+change is proposed in the handoff. The current script and workflow were
+left intact.
+
+Project-local Node.js 24.23.0 validated both accepted statuses, all
+three pending tickets, the null active ID and both legacy expressions
+directly against the tracker. The closeout check used
+`.runtime/node-v24.23.0/bin/node --input-type=module` with inline assertions,
+`shasum -a 256 -c .runtime/day3/c01/acceptance/preserved.sha256`,
+`git diff --check`, `git status --short --branch` and `git rev-parse HEAD`.
+Source, tests, scripts, the workflow and architecture hashes matched
+their pre-closeout state. The acceptance checkpoint was documentation
+and tracker verification.
+
+C1–C8 and AC1–AC12 retain the classifications in the earlier matrices
+and C01 evidence. Open caveats include independent proficiency, remote
+CI observation, full image security review and existing development
+advisories, outstanding original architecture assets, later financial
+and recovery behaviors, and unverified production readiness and
+business impact. The owner acceptance applies to the correction's scope.
+
+AI-assisted closeout effort was **1m 46s**, 12:57:05–12:58:51 on
+December 2 in Panama, through the verification checkpoint. Cumulative
+recorded AI-assisted effort is **35m 46s**, including the original T01
+closeout, Day 3 entry-gate verification and C01 correction. The recorded
+balance against the original 600-minute budget is **564m 14s**, excluding
+unreported learner time.
+
+## P2-T02 guided implementation and verification
+
+December 2, 2026, America/Panama. Published and local Git HEAD were
+`7195fbb69eea244d031c6cf9ed9066fcf04dd902`. The local working tree
+included the owner-accepted P2-T01-C01 correction and its prior verification
+evidence. The owner authorized the bounded preflight change, sole activation
+of P2-T02 and locally verified purchase-only work. Environment was Darwin
+ARM64, project-local Node.js 24.23.0, npm 11.21.3, Docker Engine 29.9.3,
+Compose v5.7.0, Kafka 4.3.2 and MongoDB 7.0.48 on Docker Linux ARM64.
+KafkaJS 2.2.4 and MongoDB driver 7.9.1 came from the existing lockfile.
+
+### Source and commands
+
+| Source | Change |
+| --- | --- |
+| `scripts/preflight.sh`, `feature_list.json`, `AGENTS.md` | Top-level active set validation and P2-T02 activation. WIP remains one. |
+| `src/ledger/purchase-ledger.ts`, `src/messaging/financial-pipeline.ts` | Separate immutable event receipts and purchase effects, atomic persistence, conflict diagnosis and offset advancement after a durable outcome. |
+| `src/auth/academy-credentials.ts`, producer and reporting guards, `src/config/settings.ts`, `.env.example`, `src/app.module.ts`, `src/reporting/purchase-report.controller.ts` | Share bearer matching, add explicit read credentials, scope the MongoDB snapshot and expose an exact decimal-string USD total. |
+| `test/fixtures/isolated-settings.ts`, `test/e2e/admission.test.ts`, `test/e2e/purchase-report.test.ts`, `test/integration/purchase-ledger.test.ts`, `test/day3/campaign-correction.test.ts` | Add isolated read credentials and ledger probes. Give the historical C01 fixture a distinct purchase ID on the same partition so compatibility assertions isolate schema validity from immutable financial conflicts. Keep the C01 admission, readiness, position and receipt assertions and add effect assertions. The pre-correction probe and earlier evidence remain available. |
+
+```bash
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+bash -n scripts/preflight.sh
+npm run preflight
+docker compose start kafka mongodb
+node .runtime/day3/retained-scan.cjs > .runtime/day3/t02/kafka-before.log
+node .runtime/day3/c01/mongo-snapshot.cjs > .runtime/day3/t02/mongo-before.json
+npm run typecheck
+npm run test:unit
+npm run test:integration
+npm run test:e2e
+node --test dist/test/day3/campaign-correction.test.js
+node .runtime/day3/retained-scan.cjs .runtime/day3/t02/kafka-before.log > .runtime/day3/t02/kafka-after.log
+node .runtime/day3/c01/mongo-snapshot.cjs .runtime/day3/t02/mongo-before.json > .runtime/day3/t02/mongo-after.json
+bash scripts/infra.sh stop
+docker compose ps -a
+docker volume inspect --format '{{.Name}}' p2-revenue-learning-analytics_kafka-data p2-revenue-learning-analytics_mongodb-data
+shasum -a 256 -c .runtime/lockfile.sha256
+git diff --exit-code HEAD -- docs/architecture compose.yaml package-lock.json
+git diff --check
+```
+
+A temporary fixture harness invoked the corrected preflight against nine
+tracker variants, stubbing Docker only for that isolated matrix. Both
+allowed states passed, including an accepted parent with a nested accepted
+correction. Multiple active tickets, idle with a stale or missing pointer,
+active with a null or wrong pointer, active without an ID, and a different
+WIP limit failed by assertion. Full preflight passed with real dependencies
+both before and after activation. The live checks required local Docker and
+loopback permission because the managed execution sandbox rejected the
+initial read-only socket connection.
+
+### Observed acceptance
+
+| Capability / criterion | Actual observation |
+| --- | --- |
+| C4/C5 / AC1 | On synthetic fixture suffix `302b1a8fa0a3`, one $100 purchase committed through next position 1 and produced one effect. The authenticated report returned `"10000"` USD minor units. |
+| C4 / AC2 | Identical redelivery and a new event ID at an equivalent normalized timestamp advanced the commit to 3 with two receipts and one effect. On database `p2_analytics_a680d6f8e4a4`, three concurrent calls from separate clients produced two receipts, one effect and total `"10000"`. |
+| C3/C4/C7 / AC5 | Event identity conflict on suffix `79640be7224b` held partition 0 at next position 1 while broker end was 3. Purchase identity conflict on suffix `302b1a8fa0a3` held partition 0 at next position 5 while end was 7. The original receipts and effects matched after each stop. A following record stayed unfinished in both cases. |
+| C1/C5 / AC10 | Missing read credentials and the producer credential received 401, mismatched tenant or source assertions received 403, and the reporting credential could not publish. Both academies could use the same event/purchase IDs. Their final scoped totals were `"9007199254750991"` and `"20000"`. A repeated read produced the same exact total, including after the conflict. |
+| C2/C3/C7 / AC11 | Real Kafka/MongoDB integration passed. MongoDB acknowledged the transactional receipt insert and then rejected the effect via validator error 121 on `p2_analytics_5d178146891f`. Both collections were empty after rollback. The historical fixture on `p2_analytics_0fc6e3cb646b` retained one unchanged receipt with zero effects for both old and fresh delivery IDs. |
+| C1/C2/C3/C4/C7 / C01 regression | Six live boundaries passed at 0, 1, 32, 33, 64 and 65. HTTP accepted 1 and 32. The worker accepted valid historical records through 64, preserved the original campaign value, and held offsets at invalid lengths 0 and 65. |
+| C8 / AC12 | Type check and build passed. Unit 24/24, live integration 5/5, end-to-end 2/2 and C01 live 6/6 passed. Lockfile checksum, tracked architecture byte comparison and diff check passed. The independent assignment and failure defense are handed off. Learner execution and remote CI status remain open. |
+
+The read-only comparison preserved positions for all 30 original Kafka
+topics and offsets for all 30 original groups. MongoDB document counts
+and BSON-derived hashes matched for the original 30 databases, 36
+collections and 48 documents. The existing Compose containers were
+started in place and returned to exited states 143 and 0, respectively.
+Both original named volumes were inspected after shutdown. The run left
+new synthetic fixtures available for evidence. Raw logs and snapshots
+are in ignored `.runtime/day3/t02/`.
+
+### Limits and remaining evidence
+
+AC1, AC2 and AC10 are verified for the local confirmed-purchase slice.
+AC5 covers purchase and event conflicts in this slice. Refund identity,
+quarantine and operator recovery retain the earlier limitations. AC3,
+AC4, AC6, AC8 and AC9 remain deferred. AC7 retains its partial status.
+The implementation delegates transient and unknown-commit retries to the
+pinned MongoDB driver. Actual ambiguity after sending a commit, restart
+redelivery and operational replay remain unexercised. AC11 is local,
+and AC12 remains partial pending independent practice and observed CI.
+The local report scans scoped purchase effects in a MongoDB snapshot.
+Production capacity, real campaign results, and the completeness of
+historical financial coverage remain unverified. Historical migration
+requires a separate owner decision. Existing architecture caveats remain
+recorded above.
+
+P2-T02 remains in progress at independent learner handoff. Owner acceptance
+is open. P2-T03 stays pending. See the [30-minute coding assignment](HANDOFF.md#independent-coding-handoff-30-minutes).
+
+AI-assisted time measured from the preflight edit through the evidence
+checkpoint was 9m 38s (13:03:42–13:13:20 Panama time).
+Initial inspection preceded that timer. The original 600-minute project
+budget and 150-minute Day 3 allocation are preserved. No learner time
+was reported for this checkpoint.
+
+## P2-T02 confirmed purchase count exercise
+
+December 2, 2026, America/Panama. The owner authorized this bounded report
+change as guided AI-assisted coding in 100% CHEAT MODE. Git HEAD was
+`7195fbb69eea244d031c6cf9ed9066fcf04dd902` with the prior local P2-T02
+implementation and accepted C01 changes present. P2-T02 remains the sole
+active ticket.
+
+| Source and responsibility | First-person TryClaim in 100% CHEAT MODE |
+| --- | --- |
+| A / OWN · C4/C5, AC1/AC2/AC5 · `test/e2e/purchase-report.test.ts` | I first specify how many distinct purchases finance sees in every existing report fixture. I check the report immediately after identical redelivery, then after the fresh event ID and conflict. |
+| A / OWN · C1/C5, AC10 · ledger, pipeline and report controller | I count each durable purchase effect once while I add its revenue in the credential-scoped MongoDB snapshot. Both values travel as decimal strings. I preserve the credential checks, MongoDB scope filter, projection and cursor cleanup. |
+| B / COLLABORATE · C2/C3/C7, AC5/AC11 · live integration and end-to-end suites | I verify the count alongside the receipt, effect and position assertions. I compare stored data and Kafka positions before and after the isolated runs and restore the prior service state. |
+| C / UNDERSTAND · C6, AC7–AC9 · existing coverage and recovery notes | I can explain why receipts, historical events and deferred recovery behavior do not enter the report calculation. Their classifications remain in the existing evidence. |
+| B / HANDOFF/VERIFY · C8, AC12 · `docs/RUNBOOK.md`, `PROGRESS.md`, `docs/HANDOFF.md` | I document the response contract and actual RED and GREEN results. I leave the separate debugging and failure defense to the learner. |
+
+### RED and source changes
+
+The focused test required the amount/count pair at every existing report
+check and added a report check immediately after identical redelivery.
+The build passed. All 11 application source checksums matched the
+pre-exercise snapshot. The focused test exited 1 with 0 passed and 1
+failed. Academy A's empty HTTP 200 response had `amountMinor: "0"` and
+omitted the expected `confirmedPurchaseCount: "0"`. The test retained the
+existing authorization, receipt, effect, conflict and offset checks.
+
+| Source | Change |
+| --- | --- |
+| `test/e2e/purchase-report.test.ts` | Require an explicit count in each expected response and verify both academies after the conflict. Add a report assertion after identical redelivery. Log the final amount/count pairs. |
+| `src/ledger/purchase-ledger.ts` | Return `ConfirmedPurchaseTotals`. Increment a BigInt once per effect in the existing revenue loop and serialize both accumulators as decimal strings. The same query, scope filter, projection, snapshot concern and cursor cleanup serve both values. |
+| `src/messaging/financial-pipeline.ts`, `src/reporting/purchase-report.controller.ts` | Propagate the two totals and return both from the existing authorized endpoint. |
+| `test/integration/purchase-ledger.test.ts` | Update the two direct callers to assert both fields for concurrent duplicates and the historical receipt without an effect. |
+| `docs/RUNBOOK.md`, `PROGRESS.md`, `docs/HANDOFF.md` | Record the response and guided checkpoint, then hand off the independent debugging and failure defense. |
+
+Environment was Darwin ARM64 with project-local Node.js 24.23.0,
+npm 11.21.3, Docker Engine 29.9.3 and Compose v5.7.0. The existing
+Kafka 4.3.2 and MongoDB 7.0.48 replica-set containers supplied the live
+dependencies. The first read-only Kafka snapshot attempt reached the
+broker while it was starting and got a closed connection. The retry
+completed before RED. Verification used unique synthetic fixtures.
+
+```bash
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+npm run preflight
+docker compose start kafka mongodb
+node .runtime/day3/retained-scan.cjs > .runtime/day3/t02-count/kafka-before.log
+node .runtime/day3/c01/mongo-snapshot.cjs > .runtime/day3/t02-count/mongo-before.json
+shasum -a 256 -c .runtime/day3/t02-count/src-before.sha256
+npm run build
+node --test dist/test/e2e/purchase-report.test.js
+npm run typecheck
+npm run test:unit
+npm run test:integration
+npm run test:e2e
+node --test dist/test/day3/campaign-correction.test.js
+```
+
+### GREEN and exercise limits
+
+Type checking and build passed. Unit 24/24, live integration 5/5,
+end-to-end 2/2 and live C01 6/6 passed. The isolated report fixture used
+topic `financial.events.v1.a05f27df7e94`, group
+`p2-financial-consumer-a05f27df7e94` and database
+`p2_analytics_a05f27df7e94`.
+
+| Report checkpoint | Amount in USD minor units and distinct count |
+| --- | --- |
+| Academy A empty | `"0"` and `"0"` |
+| Academy A's first purchase | `"10000"` and `"1"` |
+| Academy B empty while A has a purchase | `"0"` and `"0"` |
+| Academy A after identical redelivery | `"10000"` and `"1"` |
+| Academy A after a fresh event ID for the same purchase | `"10000"` and `"1"` |
+| Academy A after its second distinct purchase | `"9007199254750991"` and `"2"` |
+| Academy B after its first purchase | `"20000"` and `"1"` |
+| Both academies after the rejected purchase conflict | Both pairs matched their pre-conflict values. Group next position held at 5 while broker end reached 7. |
+
+The report retained HTTP 401 for missing or producer-only read credentials
+and 403 for a scope mismatch. The isolated concurrency test still had two
+receipts and one effect. The legacy-only receipt fixture returned zero
+revenue and zero count. C1–C8 and AC1–AC12 retain the existing project
+classifications. Historical coverage still requires an owner migration
+decision, and live ambiguous-commit and restart redelivery evidence
+remain open.
+
+```bash
+node .runtime/day3/retained-scan.cjs .runtime/day3/t02-count/kafka-before.log > .runtime/day3/t02-count/kafka-after.log
+node .runtime/day3/c01/mongo-snapshot.cjs .runtime/day3/t02-count/mongo-before.json > .runtime/day3/t02-count/mongo-after.json
+bash scripts/infra.sh stop
+docker compose ps -a
+docker volume inspect --format '{{.Name}}' p2-revenue-learning-analytics_kafka-data p2-revenue-learning-analytics_mongodb-data
+shasum -a 256 -c .runtime/lockfile.sha256
+git diff --exit-code HEAD -- docs/architecture compose.yaml package-lock.json
+git diff --check
+```
+
+Positions for the original 38 Kafka topics and 38 consumer groups matched.
+MongoDB document counts and fingerprints matched across the original 42
+databases, 60 collections and 91 documents. The existing Compose containers
+returned to their prior stopped states with Kafka exit 143 and MongoDB exit
+0. Both named volumes were inspected after restoration. The synthetic
+fixtures and logs remain available locally in ignored `.runtime/day3/t02-count/`.
+The approved architecture files, Compose configuration and lockfile
+matched Git HEAD. No verification blocker remains.
+
+AI-assisted elapsed time from initial inspection through verification and
+infrastructure restoration was 3m 25s (13:27:33–13:30:58
+Panama time). Learner elapsed time was unreported. The original 600-minute
+budget and 150-minute Day 3 allocation remain in force. This was guided
+coding in 100% CHEAT MODE. Independent coding proficiency remains
+unassessed. The next learner work is the [separate debugging exercise and catastrophic failure defense](HANDOFF.md#separate-independent-debugging-exercise).
+P2-T02 remains in progress with owner acceptance open.
+
+## P2-T02 owner acceptance and Day 3 closeout
+
+On December 2, 2026 in Panama, the owner recorded **ACCEPT WITH CAVEATS**
+for the bounded P2-T02 purchase ledger and deterministic reporting.
+Both Day 3 entry gates remain satisfied. P2-T01-C01 remains accepted and
+P2-T01 retains acceptance with caveats. The tracker is idle with a null
+pointer and a work-in-progress limit of one. P2-T03 and P2-T04 remain pending.
+
+One confirmed purchase produces one durable effect. Identical redelivery
+and a fresh event ID for an equivalent purchase preserve both revenue and
+count. Concurrent writes preserve purchase uniqueness. Event and purchase
+identity conflicts preserve the original effect and hold the unfinished
+Kafka position. MongoDB rejection of an effect write rolls back the
+transactional receipt. Authorized reports return exact decimal-string
+`amountMinor` and `confirmedPurchaseCount` from the same tenant/source
+snapshot. Historical receipts are outside this ledger's coverage.
+
+### Learner diagnostic and retained verification
+
+The learner supplied this diagnostic from
+`.runtime/day3/t02-count/e2e.log`. A read-only comparison matched every
+field against the retained output.
+
+```json
+{
+  "topic": "financial.events.v1.a05f27df7e94",
+  "group": "p2-financial-consumer-a05f27df7e94",
+  "database": "p2_analytics_a05f27df7e94",
+  "initialMinor": "10000",
+  "duplicatesCommittedThrough": "3",
+  "exactMinor": "9007199254750991",
+  "academyCount": "2",
+  "otherAcademyMinor": "20000",
+  "otherAcademyCount": "1",
+  "purchaseConflictHeld": "5",
+  "end": "7"
+}
+```
+
+Partition 0 records at offsets 0, 1 and 2 were the initial purchase,
+identical redelivery and fresh event ID. The worker logged next positions
+1, 2 and 3. The reports retained one financial effect for that purchase.
+The next two distinct scoped effects were processed through next position
+5. The worker diagnosed an immutable purchase conflict at offset 5.
+The retained broker snapshot corroborates committed next position 5 and
+broker end 7, leaving the conflicting record at offset 5 and the following
+record at offset 6 unfinished. The two academy responses stayed stable
+across the conflict, as asserted by the retained end-to-end test.
+
+Retained results show a passing type check and build, unit 24/24, live
+integration 5/5, end-to-end 2/2 and C01 compatibility 6/6. The before and
+after Kafka records of position and commit comparisons still match for the
+38 original topics and 38 original groups. The original MongoDB snapshots
+are byte-identical and cover 42 databases, 60 collections and 91 documents.
+The shutdown record and current read-only Docker inspection show stopped
+Kafka and MongoDB containers with exit codes 143 and 0 and both named
+volumes present.
+
+| Learner activity | Classification |
+| --- | --- |
+| Financial ledger source review | Guided conceptual learning. |
+| Purchase count implementation | Guided AI-assisted RED/GREEN coding in 100% CHEAT MODE. |
+| Diagnostic exercise | Guided hands-on read-only diagnosis. |
+| Catastrophic failure defense | Guided conceptual review of ambiguous MongoDB transaction commit outcomes. Live ambiguous-commit injection, restart recovery and operational replay remain unexercised. |
+| Independent coding and debugging proficiency | Unassessed. |
+| Learner elapsed time | Unreported. |
+
+### Project acceptance at closeout
+
+| Capability | Criterion | Classification |
+| --- | --- | --- |
+| C4/C5 | AC1 · confirmed purchase | Verified locally for confirmed purchases. |
+| C4 | AC2 · duplicate purchase | Verified locally for confirmed purchases. |
+| C4/C5 | AC3 · $30 refund leaves $70 | Deferred. |
+| C4 | AC4 · duplicate refund | Deferred. |
+| C3/C4/C7 | AC5 · conflicting identities | Partial project-wide. Event and purchase conflicts were verified locally. Refund identity and durable quarantine remain open. |
+| C4 | AC6 · cumulative refund cap | Deferred. |
+| C3/C6/C7 | AC7 · interrupted processing | Partial. Held positions were observed. Ambiguous-commit recovery and restart redelivery remain untested. |
+| C6/C8 | AC8 · authorized replay | Deferred. |
+| C6/C7 | AC9 · delayed refunds | Deferred. |
+| C1/C5 | AC10 · cross-tenant access | Verified locally for purchase admission and reporting. |
+| C2/C3/C7 | AC11 · real integration | Verified locally with Kafka and the MongoDB replica set. |
+| C8 | AC12 · evidence and audit | Partial. Local regression, documentation and guided practice are recorded. Remote CI and independent proficiency remain open. |
+
+Historical ledger coverage and the migration decision remain open.
+Refund execution, cumulative limits, delayed events, restart redelivery
+and operational replay remain outstanding. Production capacity, business
+impact and production security remain unverified. Existing security
+caveats cover the trusted local network, plaintext broker transport,
+MongoDB local configuration and incomplete image security review.
+The annual allocation improvement and daily campaign volume are targets.
+Both original AWS views and the approved delivery/recovery and financial
+processing diagrams remain missing. [Architecture record](architecture/architecture.md)
+
+### Bounded closeout verification
+
+Closeout changed only the tracker, project instructions, progress, README,
+evidence, handoff and runbook. A local Python assertion compared all
+learner-supplied diagnostic fields against the retained JSON, checked
+worker next positions and the retained Kafka partition details, compared
+baseline Kafka positions and MongoDB snapshot bytes, and checked retained
+test summaries. The closeout environment was Darwin ARM64, Node.js
+24.23.0, npm 11.21.3, Docker Engine 29.9.3 and Compose v5.7.0.
+The following checks were read-only and service containers stayed stopped.
+
+```bash
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+bash -n scripts/preflight.sh
+npm run preflight
+docker compose ps -a
+docker volume inspect --format '{{.Name}}' p2-revenue-learning-analytics_kafka-data p2-revenue-learning-analytics_mongodb-data
+shasum -a 256 -c .runtime/lockfile.sha256
+git rev-parse HEAD refs/remotes/origin/main
+git diff --exit-code HEAD -- docs/architecture compose.yaml package-lock.json
+git diff --check
+git check-ignore --no-index .env .runtime/day3/t02-count/e2e.log node_modules/ dist/ coverage/
+```
+
+The approved published baseline and local HEAD remain
+`7195fbb69eea244d031c6cf9ed9066fcf04dd902`. The closeout is local and
+ready for owner review of the GitHub publication candidate. See the
+[Day 4 and publication checkpoint](HANDOFF.md#proposed-day-4-entry-checkpoint).
+
+Preflight passed on the reconciled tracker. Additional local assertions
+verified the four ticket statuses, nested C01 acceptance, idle pointer,
+new documentation link targets and Git ignore rules for local artifacts.
+A before/after SHA-256 inventory matched all 62 protected files, including
+application source, tests, infrastructure configuration, approved
+architecture and retained evidence in scope.
+
+AI-assisted closeout effort through the verification checkpoint was
+2m 52s (13:35:20–13:38:13 Panama time).
+The owner-supplied prior cumulative effort was 48m 49s. The recorded
+cumulative total is 51m 41s, leaving 548m 19s of the
+original 600-minute implementation budget. The original Day 3 allocation
+was 150 minutes. These figures exclude unreported learner time.
+
+## Day 3 publication verification
+
+**C8 / AC12.** The owner authorized verification, one commit and a
+fast-forward push to `main` for the accepted C01 and T02 changes and their
+tests and engineering documentation. `git ls-remote` confirmed the
+expected GitHub parent `7195fbb69eea244d031c6cf9ed9066fcf04dd902`.
+The configured verification workflow requires manual dispatch. The
+approved architecture files, Compose configuration, lockfile and workflow
+matched the parent. The tracker remained idle with P2-T03 pending.
+
+On Darwin ARM64 with the pinned Node.js 24.23.0 and npm 11.21.3,
+`npm run preflight`, `npm run typecheck` and `npm run test:unit` passed.
+The unit command built the application and passed 24 cases. The retained
+Day 3 evidence covers 37 passing cases in total. The RED source manifest
+differed in exactly the three documented application files for the
+purchase-count change. The retained RED failure and GREEN results match
+the count assertions and the authorized snapshot implementation. Live
+suites were not rerun for publication. Remote CI remains unobserved.
+
+AI-assisted review through this evidence checkpoint took 2m 54s
+(13:42:45–13:45:39 Panama time on December 2, 2026). This publication
+checkpoint is tracked separately from the prior cumulative 51m 41s.
+The original 600-minute implementation budget is preserved.

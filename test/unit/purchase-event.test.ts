@@ -25,32 +25,19 @@ test.each([
   expect(() => parsePurchaseEvent(event)).toThrow();
 });
 
-
-test('accepts a 32-character campaign identifier', () => {
-  const campaignId = 'A'.repeat(32);
-
-  const event = parsePurchaseEvent({
-    ...purchase,
-    payload: {
-      ...purchase.payload,
-      campaignId,
-    },
-  });
-
+test.each([1, 32, 33, 64])('preserves a %i-character version 1 campaign identifier', (length) => {
+  const campaignId = 'aB_9-'.repeat(13).slice(0, length);
+  const event = parsePurchaseEvent({ ...purchase, payload: { ...purchase.payload, campaignId } });
   expect(event.payload.campaignId).toBe(campaignId);
 });
 
-test('rejects a 33-character campaign identifier', () => {
-  expect(() =>
-    parsePurchaseEvent({
-      ...purchase,
-      payload: {
-        ...purchase.payload,
-        campaignId: 'A'.repeat(33),
-      },
-    }),
-  ).toThrow('Invalid purchase event');
-});
+test.each(['', 'A'.repeat(65), 'A B', 'A\n'])(
+  'rejects an invalid version 1 campaign identifier %p',
+  (campaignId) => {
+    const input = { ...purchase, payload: { ...purchase.payload, campaignId } };
+    expect(() => parsePurchaseEvent(input)).toThrow('Invalid purchase event');
+  },
+);
 
 
 test.each([64, 65])(

@@ -25,6 +25,12 @@ export function loadSettings(env: NodeJS.ProcessEnv) {
   if (!tokenA || !tokenB || !tokenPattern.test(tokenA) || !tokenPattern.test(tokenB) || tokenA === tokenB) {
     throw new Error('Configure two distinct P2 academy credentials of 32–128 characters');
   }
+  const reportTokenA = env.P2_ACADEMY_001_REPORT_TOKEN || undefined;
+  const reportTokenB = env.P2_ACADEMY_002_REPORT_TOKEN || undefined;
+  const tokens = [tokenA, tokenB, ...[reportTokenA, reportTokenB].filter(token => token !== undefined)];
+  if (tokens.some(token => !tokenPattern.test(token)) || new Set(tokens).size !== tokens.length) {
+    throw new Error('Reporting credentials must be 32–128 characters and distinct from all other credentials');
+  }
   const database = env.MONGODB_DATABASE ?? 'p2_analytics';
   const topic = env.KAFKA_FINANCIAL_TOPIC ?? 'financial.events.v1';
   const group = env.KAFKA_GROUP_ID ?? 'p2-financial-consumer';
@@ -36,7 +42,7 @@ export function loadSettings(env: NodeJS.ProcessEnv) {
   return {
     host, port, brokers, mongoUri, database, topic, group,
     clientId: env.KAFKA_CLIENT_ID ?? 'p2-analytics',
-    tokenA, tokenB,
+    tokenA, tokenB, reportTokenA, reportTokenB,
   };
 }
 

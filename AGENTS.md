@@ -4,10 +4,15 @@ The business targets are 200 active campaigns per day and $300,000 in annual
 advertising allocation improvement. Both are targets. The capacity model is
 modeled, and local tests cannot establish production scale or business impact.
 
-Only P2-T01 is active. See [the tracker](feature_list.json), [progress](PROGRESS.md),
+The owner accepted P2-T01 with caveats and accepted its P2-T01-C01
+compatibility correction. Both Day 3 entry gates are satisfied. The owner
+accepted P2-T02 with caveats for the bounded purchase ledger and deterministic
+reporting. No ticket is active. P2-T03 and P2-T04 remain pending.
+See [the tracker](feature_list.json), [progress](PROGRESS.md),
 [decisions](docs/architecture/decisions.md) and [evidence](docs/EVIDENCE.md).
-Preflight establishes eligibility. The owner grants implementation authority.
-Keep one active ticket. Review source, commands and evidence before proposing
+Preflight checks the top-level active ticket set and its tracker pointer.
+The owner grants implementation authority.
+Keep at most one active ticket. Review source, commands and evidence before proposing
 acceptance. Ask for owner authorization before activating another ticket,
 committing, publishing, running remote CI, spending or deploying.
 

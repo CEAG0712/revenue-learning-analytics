@@ -3,14 +3,19 @@
 The owner accepted P2-T01 with caveats for the bounded local foundation on
 December 1, 2026. Day 2 and Missions 1–15 are complete within their approved
 scope. See [the closeout and Day 3 entry gate](docs/HANDOFF.md#day-3--p2-t02-entry-gate).
-Gate 0 is accepted
-at the P1 and P3 revisions in the decision record. Gate 1 approved candidates
-require a reproducible lockfile, security review and live integration.
+Both Day 3 entry gates are satisfied. The owner accepted P2-T02 with caveats
+for the local confirmed-purchase ledger and deterministic reporting. See the
+[Day 3 closeout](#day-3-owner-acceptance-and-closeout).
 
-The local repository has an unborn main branch. The approved architecture
-original and the contributor context are present. Follow [evidence](docs/EVIDENCE.md)
-for executed checks. Financial reporting, refund processing, recovery and remote
-CI are deferred. P2-T02 requires a separate owner decision.
+Gate 0 is accepted at the P1 and P3 revisions in the decision record.
+Gate 1 approved candidates require a reproducible lockfile, security review
+and live integration.
+
+Day 2 began on an unborn main branch. Day 3 preflight verified a clean
+`main` at the owner-accepted revision `7195fbb69eea244d031c6cf9ed9066fcf04dd902`.
+The approved architecture original and the contributor context are present.
+At that preflight checkpoint, financial reporting, refund processing,
+recovery and remote CI were deferred.
 
 The owner recorded 3 minutes 25 seconds of prior AI-assisted preflight and zero
 learner minutes. Original allocation is 600 minutes, 150 minutes per ticket.
@@ -86,3 +91,148 @@ extending financial processing. The 600-minute implementation budget
 continues with unreported learner time excluded from the recorded balance.
 
 Owner acceptance documentation recorded 1m 02s of AI-assisted time from 12:49:11 to 12:50:13 on December 1 in Panama. Cumulative recorded AI-assisted time is 21m 39s. The recorded balance at closeout is 128m 21s of the Day 2 allocation and 578m 21s overall. These balances exclude unreported learner elapsed time. Day 3 retains its 150-minute allocation.
+
+## Day 3 entry gate checkpoint
+
+**Gate 1 PASS.** The accepted baseline passed type checking, all 18 unit
+tests, both live dependency probes and the end-to-end test. The
+32-character campaign purchase reached Kafka and MongoDB and advanced the
+processing position. The 33-character admission and the other rejections
+left broker positions unchanged. The existing conflict held its position.
+
+**Gate 2 FAIL.** All 11 original retained records were scanned and zero
+had campaign IDs of 33–64 characters. The default processing group had no
+backlog. Isolated version 1 records with 33 and 64 characters caused a
+worker stop before persistence or commit and held following purchases.
+Original Kafka positions were verified after the tests. The original
+containers are stopped with volumes retained.
+
+P2-T02 remains pending at owner review. The proposed corrective ticket
+keeps the HTTP campaign limit at 32 and restores historical version 1
+consumer compatibility up to 64. The implementation requires separate
+authorization. See [evidence](docs/EVIDENCE.md#day-3-entry-gate-verification)
+and [handoff](docs/HANDOFF.md#day-3-entry-gate-results-and-owner-review).
+
+AI-assisted execution was 5m 19s through verified shutdown on December 2.
+Learner time was 0m for this checkpoint. Independent practice remains open.
+
+## P2-T01-C01 compatibility correction
+
+The authorized correction restored the original 1–64-character version 1
+campaign identifier rule and retained the 1–32-character limit at HTTP
+admission. RED reproduced the 33- and 64-character worker failures before
+application edits. GREEN verified the six requested boundaries.
+
+**Gate 1 PASS. Gate 2 PASS.** The local regression and compatibility
+suites passed. Original Kafka positions and MongoDB document hashes
+matched, and the dedicated containers returned to their original stopped
+state. Day 3's initial failure remains recorded above. P2-T02 stays
+pending at owner review.
+
+AI-assisted execution through verified infrastructure restoration was
+4m 45s. Learner time was 0m. The original 600-minute budget remains in
+force. See [C01 evidence](docs/EVIDENCE.md#p2-t01-c01-historical-compatibility-correction)
+and the [independent exercise](docs/HANDOFF.md#independent-learner-exercise--10-minutes).
+
+## P2-T01-C01 owner acceptance and P2-T02 review
+
+On December 2, 2026 in Panama, the owner recorded **ACCEPT** for the
+bounded historical event compatibility correction. Both Day 3 entry
+gates are satisfied. P2-T01 retains its owner acceptance with caveats.
+The tracker records no active ticket, with P2-T02 through P2-T04 pending.
+P2-T02 implementation requires separate owner activation.
+
+The learner reviewed the application diff and the 34-character campaign
+ID conflict scenario in 100% CHEAT MODE. This is guided conceptual review
+based on the application source. The exact scratch scenario was
+unexecuted. Independent coding and debugging proficiency remain
+unassessed, and learner elapsed time is unreported.
+
+The legacy preflight assertions still require active P2-T01. Their
+proposed replacement and the bounded P2-T02 proposal are in the
+[activation handoff](docs/HANDOFF.md#p2-t02-activation-review).
+See [owner acceptance evidence](docs/EVIDENCE.md#p2-t01-c01-owner-acceptance).
+The original 600-minute implementation budget remains in force.
+
+## Day 3 activation
+
+On December 2, 2026 the owner authorized the preflight correction and guided
+P2-T02 purchase ledger and reporting. P2-T02 is the sole active ticket.
+Before activation, the full local preflight and nine isolated tracker cases
+passed. The baseline remains `7195fbb69eea244d031c6cf9ed9066fcf04dd902`.
+The 600-minute project budget and 150-minute Day 3 allocation remain in force.
+
+## Day 3 guided work verified and handed off
+
+The purchase ledger and academy-scoped confirmed purchase revenue report
+passed local verification. Type checking and build passed. Unit 24/24,
+live integration 5/5, end-to-end 2/2 and live C01 6/6 passed. Both
+identity conflicts preserved the original financial effect and held the
+unfinished Kafka position. Original Kafka positions and MongoDB records
+matched their snapshots, and both Compose services returned to stopped
+with their volumes retained.
+
+P2-T02 remains the sole active ticket at independent learner handoff.
+Owner acceptance is open. See [verification and remaining scope](docs/EVIDENCE.md#p2-t02-guided-implementation-and-verification)
+and the [coding assignment](docs/HANDOFF.md#independent-coding-handoff-30-minutes).
+
+Measured assistant time at this checkpoint was 9m 38s, from the
+preflight edit through the evidence checkpoint. The original 600-minute
+project budget and 150-minute Day 3 allocation are preserved. Learner
+elapsed time was unreported.
+
+## Day 3 confirmed purchase count exercise
+
+Guided AI-assisted coding in 100% CHEAT MODE added
+`confirmedPurchaseCount` to the report. RED failed as expected at the
+missing field with application source unchanged. GREEN passed type
+checking, 24 unit tests, 5 live integration tests, 2 end-to-end tests
+and 6 live C01 cases. Both report metrics use the same authorized
+snapshot. The original Kafka positions, MongoDB records and Compose
+volume state were verified after restoration.
+
+Measured AI-assisted time was 3m 25s. Learner time was unreported
+and independent coding proficiency remains unassessed. The original
+600-minute budget and 150-minute Day 3 allocation are preserved.
+P2-T02 is still the sole active ticket with owner acceptance open.
+See the [exercise evidence](docs/EVIDENCE.md#p2-t02-confirmed-purchase-count-exercise)
+and [separate learner handoff](docs/HANDOFF.md#separate-independent-debugging-exercise).
+
+## Day 3 owner acceptance and closeout
+
+**ACCEPT WITH CAVEATS** for the bounded confirmed-purchase ledger and
+deterministic reporting. Both Day 3 entry gates remain satisfied.
+P2-T01-C01 remains accepted. P2-T02 is `accepted_with_caveats`, the
+active pointer is null, and P2-T03 and P2-T04 remain pending. The
+work-in-progress limit remains one.
+
+The retained regression shows passing type checking and build, 24 unit
+tests, 5 live integration tests, 2 end-to-end tests and 6 C01 compatibility
+cases. Closeout checked the learner's guided read-only diagnostic against
+the original output and matched the retained Kafka and MongoDB comparisons.
+The services remain stopped and both volumes were verified.
+
+Financial ledger review and ambiguous-commit defense are guided conceptual
+learning. Purchase count work is guided AI-assisted RED/GREEN coding in
+100% CHEAT MODE. Independent coding and debugging proficiency remain
+unassessed. Learner elapsed time was unreported.
+
+The [acceptance evidence](docs/EVIDENCE.md#p2-t02-owner-acceptance-and-day-3-closeout)
+retains the project classifications and caveats. The
+[proposed Day 4 entry and GitHub publication checkpoint](docs/HANDOFF.md#proposed-day-4-entry-checkpoint)
+is ready for owner review.
+
+AI-assisted closeout effort was 2m 52s. Added to the owner-supplied
+48m 49s, cumulative recorded effort is 51m 41s, leaving
+548m 19s of the original 600-minute implementation budget.
+The original Day 3 allocation was 150 minutes. Unreported learner time
+is excluded from the calculation.
+
+## Day 3 publication verification
+
+On December 2, 2026, the owner authorized one commit to GitHub `main` for
+the accepted Day 3 scope. The publication review confirmed the expected
+remote parent, the idle tracker and the manual-only GitHub workflow.
+Local preflight, type checking, build and all 24 unit cases passed. Live
+results remain the retained Day 3 evidence. See the
+[publication record](docs/EVIDENCE.md#day-3-publication-verification).

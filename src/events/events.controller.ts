@@ -26,6 +26,9 @@ export class EventsController {
     } catch {
       throw new BadRequestException('Invalid purchase event');
     }
+    if (event.payload.campaignId.length > 32) {
+      throw new BadRequestException('Invalid purchase event');
+    }
     const { tenantId, source } = request.producer;
     if (event.tenantId !== tenantId || event.source !== source) {
       throw new ForbiddenException('Producer scope mismatch');

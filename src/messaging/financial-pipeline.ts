@@ -3,17 +3,13 @@ import {
 } from '@nestjs/common';
 import { Kafka, KafkaJSNonRetriableError, Partitioners, type EachMessagePayload } from 'kafkajs';
 import { MongoClient } from 'mongodb';
+import type { AcademyScope } from '../auth/academy-credentials';
 import { SETTINGS, type Settings } from '../config/settings';
-import { eventKey, parsePurchaseEvent, purchaseKey, type PurchaseEvent } from '../events/purchase-event';
+import { parsePurchaseEvent, purchaseKey, type PurchaseEvent } from '../events/purchase-event';
+import { PurchaseLedger, PurchaseLedgerConflict, type ConfirmedPurchaseTotals } from '../ledger/purchase-ledger';
 
-export const INTEGRATION_RECORDS = 'purchase_integration_records';
-
-export interface IntegrationRecord {
-  _id: string;
-  canonical: string;
-  event: PurchaseEvent;
-  kafka: { topic: string; partition: number; offset: string };
-}
+// Existing T01 diagnostics still use this receipt representation.
+export { INTEGRATION_RECORDS, type IntegrationRecord } from '../ledger/purchase-ledger';
 
 @Injectable()
 export class FinancialPipeline implements OnModuleInit, OnModuleDestroy {
@@ -22,7 +18,7 @@ export class FinancialPipeline implements OnModuleInit, OnModuleDestroy {
   private readonly producer;
   private readonly consumer;
   private readonly mongo: MongoClient;
-  private readonly records;
+  private readonly ledger: PurchaseLedger;
   private assigned = false;
   private closing = false;
 
@@ -44,7 +40,7 @@ export class FinancialPipeline implements OnModuleInit, OnModuleDestroy {
       socketTimeoutMS: 5000,
       writeConcern: { w: 'majority', journal: true },
     });
-    this.records = this.mongo.db(settings.database).collection<IntegrationRecord>(INTEGRATION_RECORDS);
+    this.ledger = new PurchaseLedger(this.mongo, settings.database);
   }
 
   get ready(): boolean {
@@ -66,6 +62,7 @@ export class FinancialPipeline implements OnModuleInit, OnModuleDestroy {
       if (hello.setName !== 'rs0' || hello.isWritablePrimary !== true) {
         throw new Error('MongoDB rs0 writable primary is required');
       }
+      await this.ledger.initialize();
       await this.producer.connect();
       await this.consumer.connect();
       await this.consumer.subscribe({ topic: this.settings.topic, fromBeginning: true });
@@ -90,6 +87,10 @@ export class FinancialPipeline implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  confirmedPurchaseTotal(scope: AcademyScope): Promise<ConfirmedPurchaseTotals> {
+    return this.ledger.confirmedTotal(scope);
+  }
+
   private async persistThenCommit({ topic, partition, message }: EachMessagePayload): Promise<void> {
     const position = { topic, partition, offset: message.offset };
     try {
@@ -103,15 +104,11 @@ export class FinancialPipeline implements OnModuleInit, OnModuleDestroy {
         throw new KafkaJSNonRetriableError('Incorrect purchase key');
       }
 
-      const _id = eventKey(event);
-      const canonical = JSON.stringify(event);
-      const record = await this.records.findOneAndUpdate(
-        { _id },
-        { $setOnInsert: { canonical, event, kafka: position } },
-        { upsert: true, returnDocument: 'after' },
-      );
-      if (!record || record.canonical !== canonical) {
-        throw new KafkaJSNonRetriableError('Conflicting immutable event identity');
+      try {
+        await this.ledger.persist(event, position);
+      } catch (error) {
+        if (error instanceof PurchaseLedgerConflict) throw new KafkaJSNonRetriableError(error.message);
+        throw error;
       }
       this.logger.log({ action: 'integration_record_durable', eventId: event.eventId, ...position });
 
@@ -123,6 +120,7 @@ export class FinancialPipeline implements OnModuleInit, OnModuleDestroy {
         action: 'processing_position_failed',
         ...position,
         error: error instanceof Error ? error.name : 'UnknownError',
+        reason: error instanceof KafkaJSNonRetriableError ? error.message : undefined,
         code: typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined,
       });
       throw error;

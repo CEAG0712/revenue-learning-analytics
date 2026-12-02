@@ -6,7 +6,6 @@ import {
 } from 'class-validator';
 
 const identifier = /^[A-Za-z0-9_-]{1,64}$/;
-const campaignIdentifier = /^[A-Za-z0-9_-]{1,32}$/;
 
 class PurchasePayload {
   @IsString()
@@ -14,7 +13,7 @@ class PurchasePayload {
   purchaseId!: string;
 
   @IsString()
-  @Matches(campaignIdentifier)
+  @Matches(identifier)
   campaignId!: string;
 
   @IsInt()

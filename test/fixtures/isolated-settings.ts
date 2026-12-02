@@ -9,5 +9,7 @@ export function isolatedSettings() {
     KAFKA_GROUP_ID: 'p2-financial-consumer-' + run,
     P2_ACADEMY_001_TOKEN: randomBytes(32).toString('hex'),
     P2_ACADEMY_002_TOKEN: randomBytes(32).toString('hex'),
+    P2_ACADEMY_001_REPORT_TOKEN: randomBytes(32).toString('hex'),
+    P2_ACADEMY_002_REPORT_TOKEN: randomBytes(32).toString('hex'),
   });
 }

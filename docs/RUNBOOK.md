@@ -1,6 +1,12 @@
-# P2-T01 local runbook
+# P2 local runbook
 
-From the project root on the Docker host:
+P2-T02 is owner-accepted with caveats and the tracker is idle. Preflight
+accepts an idle tracker with a null pointer or one active ticket with the
+matching pointer. With the Docker engine available, `npm run preflight`
+checks versions, Compose configuration and tracker consistency while
+the service containers are stopped.
+
+From the project root on the Docker host, the historical setup sequence was:
 
 ```bash
 bash scripts/install-node.sh
@@ -33,6 +39,42 @@ npm run build
 npm start
 ```
 
+To enable the report, configure `P2_ACADEMY_001_REPORT_TOKEN` or
+`P2_ACADEMY_002_REPORT_TOKEN` in the ignored `.env` and restart the
+application. Generate each enabled token with `openssl rand -hex 32`.
+Every credential must be distinct. Existing producer-only files remain valid.
+
+### Confirmed purchase revenue
+
+`GET /v1/reports/confirmed-purchase-revenue` accepts an `Authorization: Bearer`
+header containing the academy's reporting token. Optional `tenantId` and
+`source` query parameters act as assertions and must match the credential.
+Missing or invalid read credentials receive 401. Scope mismatches receive 403.
+
+```json
+{
+  "metric": "confirmed_purchase_revenue",
+  "tenantId": "academy_001",
+  "source": "payments",
+  "currency": "USD",
+  "amountMinor": "10000",
+  "confirmedPurchaseCount": "1"
+}
+```
+
+The report totals revenue and counts distinct confirmed purchases from the
+same committed snapshot of purchase effects. Both decimal strings preserve
+exact values beyond JavaScript's safe integer range. An empty scope returns
+`"0"` for both fields. The snapshot covers effects
+written by the P2-T02 worker. The approved foundation receipt collection
+predates the ledger, and those receipts contribute zero until a historical
+migration is reviewed and authorized. If a newly consumed record refers to
+a purchase that already has a receipt and lacks an effect, the worker logs
+`Existing purchase receipt requires ledger coverage review` and leaves that
+offset unfinished for review. Refund-adjusted net revenue is future scope.
+
+### Verification
+
 From another host terminal, confirm `curl --fail http://127.0.0.1:3000/health/ready`.
 Readiness records consumer assignment after startup. The two live suites probe
 the dependencies and the durable end-to-end outcome independently.
@@ -43,6 +85,7 @@ npm run typecheck
 npm run test:unit
 npm run test:integration
 npm run test:e2e
+node --test dist/test/day3/campaign-correction.test.js
 ```
 
 Live tests create fixtures under uniquely generated P2 database, topic, and
@@ -52,7 +95,9 @@ that runner's ephemeral Docker environment. For retained local diagnostics,
 compare `integration_record_durable` and `processing_offset_committed` with
 the topic, partition and offset printed by the end-to-end test. A publication
 failure returns 503 with uncertainty and the diagnostic carries the event ID.
-An unfinished record leaves its processing position uncommitted. Inspect the
+An unfinished record leaves its processing position uncommitted. The
+`processing_position_failed` diagnostic includes the reason for an invalid
+record, incorrect purchase key, immutable conflict or coverage hold. Inspect the
 partition and record before recovering or replaying in a later approved scope.
 
 Inspect infrastructure with `docker compose ps` and
