@@ -1,7 +1,7 @@
 # P2 local runbook
 
-P2-T02 is owner-accepted with caveats and the tracker is idle. Preflight
-accepts an idle tracker with a null pointer or one active ticket with the
+P2-T02 and P2-T03 are owner-accepted with caveats. The tracker is idle and
+P2-T04 remains pending. Preflight accepts an idle tracker with a null pointer or one active ticket with the
 matching pointer. With the Docker engine available, `npm run preflight`
 checks versions, Compose configuration and tracker consistency while
 the service containers are stopped.
@@ -71,7 +71,51 @@ predates the ledger, and those receipts contribute zero until a historical
 migration is reviewed and authorized. If a newly consumed record refers to
 a purchase that already has a receipt and lacks an effect, the worker logs
 `Existing purchase receipt requires ledger coverage review` and leaves that
-offset unfinished for review. Refund-adjusted net revenue is future scope.
+offset unfinished for review.
+
+### Refunds and net revenue
+
+`POST /v1/events` uses the same producer credential and admission rules for
+`refund.confirmed`. The version 1 refund payload requires
+`refundId`, `purchaseId`, a positive safe integer `amountMinor` and `currency`
+equal to `USD`. It carries the standard event ID, academy, source and
+offset-bearing timestamp in the envelope. HTTP 202 confirms broker admission.
+
+`GET /v1/reports/net-revenue` uses the same reporting credentials and query
+assertions as the confirmed purchase report. Gross, applied refunds, net
+and unresolved counts come from one scope-specific MongoDB snapshot.
+`appliedRefundCount` is the exact decimal-string count of distinct applied
+refund effects in that snapshot.
+
+```json
+{
+  "metric": "net_revenue",
+  "tenantId": "academy_001",
+  "source": "payments",
+  "currency": "USD",
+  "grossAmountMinor": "10000",
+  "appliedRefundAmountMinor": "3000",
+  "appliedRefundCount": "1",
+  "netAmountMinor": "7000",
+  "ledgerCoverage": "local_ledger",
+  "pendingRefundCount": "0",
+  "coverageReviewRefundCount": "0"
+}
+```
+
+`local_ledger` means the snapshot found a purchase effect for every scoped
+purchase receipt it observed. `historical_purchase_gap` marks receipts without
+effects or an open historical coverage case. Both values describe local data.
+The report counts unresolved work separately from applied refunds.
+
+Use `refund_cases` to inspect a scoped refund by tenant, source and refund ID.
+The case preserves its first event ID, Kafka position, creation time, decision
+and reason. `pending` cases carry `nextAttemptAt`. The worker checks up to 25
+due cases per pass in schedule order, beginning the next pass one second after
+the prior pass finishes. A missing purchase moves the case back by five
+seconds. `coverage_review` holds cases backed only by a historical purchase
+receipt. `rejected` records the local cumulative limit decision. External
+provider outcomes require separate provider evidence.
 
 ### Verification
 

@@ -4,7 +4,7 @@ import {
 } from '@nestjs/common';
 import { ProducerGuard, type ProducerRequest } from '../auth/producer.guard';
 import { FinancialPipeline } from '../messaging/financial-pipeline';
-import { parsePurchaseEvent, type PurchaseEvent } from './purchase-event';
+import { parseFinancialEvent, type FinancialEvent } from './financial-event';
 
 @Controller()
 export class EventsController {
@@ -20,13 +20,15 @@ export class EventsController {
   @UseGuards(ProducerGuard)
   @HttpCode(202)
   async admit(@Body() body: unknown, @Req() request: ProducerRequest) {
-    let event: PurchaseEvent;
+    let event: FinancialEvent;
     try {
-      event = parsePurchaseEvent(body);
-    } catch {
-      throw new BadRequestException('Invalid purchase event');
+      event = parseFinancialEvent(body);
+    } catch (error) {
+      const message = error instanceof Error && error.message === 'Invalid refund event'
+        ? error.message : 'Invalid purchase event';
+      throw new BadRequestException(message);
     }
-    if (event.payload.campaignId.length > 32) {
+    if (event.eventType === 'purchase.confirmed' && event.payload.campaignId.length > 32) {
       throw new BadRequestException('Invalid purchase event');
     }
     const { tenantId, source } = request.producer;

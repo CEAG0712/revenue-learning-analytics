@@ -236,3 +236,102 @@ remote parent, the idle tracker and the manual-only GitHub workflow.
 Local preflight, type checking, build and all 24 unit cases passed. Live
 results remain the retained Day 3 evidence. See the
 [publication record](docs/EVIDENCE.md#day-3-publication-verification).
+
+## Day 4 activation
+
+The owner authorized P2-T03 on December 2, 2026. The clean accepted
+revision and idle tracker passed preflight. P2-T03 is the sole active
+ticket. P2-T04 remains pending. Phase 1 gates refund implementation.
+See [Day 4 evidence](docs/EVIDENCE.md#p2-t03-day-4-authorization-and-change-boundaries).
+
+Phase 1 passed before refund changes. The isolated worker was terminated after
+confirmed purchase persistence, replacement consumed the original offset, and
+the exact documents and report verified recovery.
+
+## Day 4 guided verification checkpoint
+
+P2-T03 adds confirmed refunds, a MongoDB-enforced cumulative cap, durable
+delayed-refund reconciliation and academy-scoped net revenue. Local
+preflight, type check, build, 40 unit, 8 live integration, 4 end-to-end
+and 6 C01 cases passed. Kafka's metadata cleanup removed seven original
+groups that held no commits. The strict group-list comparison failed.
+Original topic positions, existing committed offsets and MongoDB document
+hashes matched. Both services are stopped with the original volumes.
+
+P2-T03 remains active for learner practice and owner review of the
+group-list caveat. The 30-minute coding assignment and separate debugging
+and catastrophic failure defense exercises are in
+[the handoff](docs/HANDOFF.md#day-4-learner-handoff).
+
+Measured AI-assisted elapsed time was 15m 22s. The remaining recorded
+Day 4 allocation is 133m 23s and the implementation balance is 531m 42s.
+Learner time is unreported. See [budget evidence](docs/EVIDENCE.md#day-4-effort-and-budget).
+
+## P2-T03 applied refund count checkpoint
+
+The authorized 30-minute coding assignment was completed as guided
+AI-assisted RED/GREEN work in 100% CHEAT MODE. RED failed on the missing
+field with unchanged source. GREEN reports the exact decimal-string
+count of distinct applied refund effects from the existing net revenue
+snapshot. Preflight, type checking, build, 40 unit, 8 live integration,
+5 end-to-end and 6 C01 cases passed. The independent exercise snapshots
+matched the original Kafka data, commits and group inventory, MongoDB
+documents and restored infrastructure. The earlier Day 4 group inventory
+failure and incomplete scan remain open for separate review.
+
+P2-T03 is the sole active ticket. Owner acceptance and independent
+proficiency remain open. Continue at the [separate debugging and
+catastrophic failure defense checkpoint](docs/HANDOFF.md#applied-refund-count-exercise-checkpoint).
+
+Recorded guided exercise effort was 9m 05s. Remaining recorded balances
+are 124m 18s for Day 4 and 522m 37s overall. Independent learner time is
+unreported.
+
+## P2-T03 final engineering acceptance review
+
+The learner's conflict diagnostic matched the retained evidence. Guided
+hands-on debugging and guided conceptual ambiguous-commit defense are
+recorded. Independent proficiency remains unassessed.
+
+The fresh read-only Kafka scan matched all 132 original record summaries,
+135 original financial partition boundaries and all original committed
+offset sets. The prior inventory failure remains recorded. Seven groups
+with empty commit sets disappeared, and partition-level broker cleanup
+counts support the attribution. Kafka returned to stopped and MongoDB
+stayed stopped with volumes retained.
+
+Engineering recommends **ACCEPT WITH CAVEATS** for the bounded local
+implementation. P2-T03 remains the sole active ticket with owner acceptance
+open. P2-T04 remains pending. See the [final diagnostic evidence](docs/EVIDENCE.md#p2-t03-final-diagnostic-investigation)
+and [acceptance review handoff](docs/HANDOFF.md#p2-t03-final-engineering-acceptance-review).
+
+Measured diagnostic AI-assisted effort was 3m 25s. Cumulative effort
+is 80m 48s, leaving 120m 53s for Day 4 and 519m 12s overall. Learner
+time remains unreported.
+
+## Day 4 owner acceptance and closeout
+
+**ACCEPT WITH CAVEATS** for the bounded local P2-T03 implementation. The
+tracker is idle, the work-in-progress limit stays one, and P2-T04 remains
+pending. P2-T01 and P2-T02 retain their acceptance with caveats.
+P2-T01-C01 remains accepted.
+
+Read-only closeout preflight passed. Retained evidence accounts for all
+59 passing cases and all five expected applied-count RED failures before
+GREEN. The newer snapshots verified 184 decoded Kafka record fingerprints
+and 266 original MongoDB documents. The final diagnostic matched 132
+historical record summaries, 135 topic-partition boundaries and original
+committed offsets. The earlier strict group inventory failure and the
+limits of its cleanup attribution remain recorded. Kafka and MongoDB
+stayed stopped with their volumes retained.
+
+Guided AI-assisted coding and guided hands-on debugging are complete for
+Day 4. Ambiguous commit defense was guided conceptual learning.
+Independent coding and debugging proficiency remain unassessed.
+See [owner acceptance evidence](docs/EVIDENCE.md#p2-t03-owner-acceptance-and-day-4-closeout).
+The [GitHub publication candidate and proposed Day 5 entry checkpoint](docs/HANDOFF.md#day-4-publication-candidate-and-proposed-day-5-entry)
+are held at owner review.
+
+Measured AI-assisted closeout effort was 2m 37s. Cumulative recorded
+implementation effort is 83m 25s, leaving 118m 16s for Day 4 and
+516m 35s overall. Publication effort and unreported learner time are separate.

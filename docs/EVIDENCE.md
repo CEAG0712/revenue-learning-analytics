@@ -1072,3 +1072,606 @@ AI-assisted review through this evidence checkpoint took 2m 54s
 (13:42:45–13:45:39 Panama time on December 2, 2026). This publication
 checkpoint is tracked separately from the prior cumulative 51m 41s.
 The original 600-minute implementation budget is preserved.
+
+## P2-T03 Day 4 authorization and change boundaries
+
+The owner authorized Day 4 on December 2, 2026. Clean local main and
+origin/main pointed to `41a0b460f7fdd202dc2c1e14f70bbebbc5673ce7`.
+The tracker was idle and pinned-runtime preflight passed with Docker Engine
+29.9.3 and Compose v5.7.0 on Darwin ARM64. Both services were initially stopped.
+
+| Scope and customer responsibility | Affected source, invariants and verification |
+| --- | --- |
+| Phase 1 · C2/C3/C4/C5/C6/C7, AC7/AC11 · Preserve a confirmed purchase through an interrupted worker. | Tracker, pipeline and isolated parent/child e2e fixture. Inject an optional barrier only in the test child after majority persistence. Kill the child, independently compare MongoDB documents and Kafka positions, restart the same group, and verify original provenance and the authorized report. Refund implementation depends on this result. |
+| Phases 2–4 · C1/C2/C3/C4/C5/C6/C7, AC1–AC6/AC9–AC11 · Admit, settle and report scoped refunds. | Event parsing, admission, ledger, pipeline and report controller plus focused fixtures. Preserve purchase canonical forms and historic receipt holds, share event identity across types, and transact case disposition, receipts and refund effects with the atomic cumulative cap. Bound persistent reconciliation, preserve original provenance and verify the exact scoped snapshot and authorization. |
+| Phases 5–6 · C8, AC12 · Preserve existing evidence and hand off independent practice. | Run pinned local regression and compare original data, positions, assets and infrastructure. Update tracker, architecture prose, progress, evidence and handoff. Owner acceptance, publication, remote CI, administrative replay, migration and production work remain outside authorization. |
+
+The Day 4 allocation is 150m, including the recorded 1m 15s discovery.
+The implementation balance at activation is 547m 04s of 600m.
+Publication effort is tracked separately.
+
+### Phase 1 · AC7 natural redelivery passed
+
+Pinned `npm run build` and
+`node --test dist/test/e2e/natural-redelivery.test.js` passed before refund
+source changed. Isolated fixture suffix `358cda8e9e79` used one Kafka partition,
+one dedicated group and database, and distinct generated academy credentials.
+The $1 seed committed next 1 at broker end 1. After the $100 target's majority
+persistence at offset 1, next stayed 1 and end reached 2. The parent observed
+the child exit by SIGKILL and re-read identical documents and positions before
+starting a replacement. A different member in the same group consumed offset
+1 with no publication or offset alteration. Final next and end were both 2.
+Both complete receipts and purchase effects matched, including provenance.
+The authorized report returned amountMinor "10100" and confirmedPurchaseCount "2".
+
+Two preliminary runs timed out waiting for replacement startup. The fixture
+deadline was corrected to accommodate the broker's normal membership timeout.
+The passing run took 38.7s, with the replacement group join taking 29.4s.
+This simulates interruption with a known durable transaction result. An
+ambiguous MongoDB commit remains deferred.
+
+### Phase 2 · Refund contract and cap verification
+
+The version 1 refund body requires refundId, purchaseId, currency USD and
+positive safe-integer amountMinor. Purchase canonical field order and the C01
+admission/consumer boundaries remain in the regression scope. Refund and
+purchase deliveries share the scoped receipt namespace.
+Pinned `npm run test:unit` passed 40 cases. Focused live verification used
+`node --test dist/test/integration/refund-ledger.test.js dist/test/integration/purchase-ledger.test.js`
+and passed 5 cases. In `p2_analytics_1856e298e488`, independent clients
+submitted two distinct $60 refunds for one $100 purchase. One case applied,
+one recorded the cumulative limit, and an additional $40 reached the exact
+cap. A further cent was rejected. Identical delivery and a fresh delivery
+ID preserved the immutable effect and case. Refund identity and cross-type
+event identity conflicts held. A synthetic receipt validation error aborted
+the amount, case and refund effect writes in the same transaction.
+
+### Publication timing reconciliation
+
+The 2m 54s Day 3 entry measures 13:42:45–13:45:39 Panama time through the
+evidence checkpoint. Local Git records the authorized commit at 13:47:07
+and the local `origin/main` reflog records `update by push` at 13:47:17.
+The elapsed interval from the documented start to that reflog entry is
+4m 32s, which includes 1m 38s after the evidence checkpoint. The reflog
+anchors elapsed wall time. The historical record establishes 2m 54s of
+measured review effort and leaves active effort after the checkpoint
+unquantified. The original publication figure and the separate implementation
+budget remain intact.
+
+### Phases 3–5 · Reconciliation, scoped net revenue and regression
+
+In the full live regression, `p2_analytics_1cad9e115e6e` held Academy A's
+$30 refund at original offset 0 and advanced the group only after the
+case and receipt were durable. Identical and fresh-ID deliveries left one
+pending case. A due pass could not use Academy B's same-ID purchase.
+The pending case survived shutdown. After the replacement started and
+Academy A's $100 purchase arrived, the case applied with its original age
+and provenance. Academy A reported gross "10000", applied "3000" and net
+"7000". Academy B reported net "10000". A historical receipt produced a
+coverage gap and a matching refund produced a durable coverage-review
+case. A larger scoped total preserved exact digits above the safe integer
+range. Invalid authority or source assertions left group and broker
+positions unchanged. The later refund conflict held committed next at 7
+while broker end reached 8. Separate MongoDB clients also raced purchase
+and refund arrival and then reconciled concurrently in
+`p2_analytics_979e30d7c152`, preserving two effects and exactly 9,000
+applied minor units.
+
+On Darwin ARM64, Node.js 24.23.0 and npm 11.21.3 used the retained Kafka
+4.3.2 and MongoDB 7.0.48 services. All commands below passed. The regression
+log is retained locally at `.runtime/day4/regression.log`. The C01 suite
+tested admission and historical consumption at lengths 0, 1, 32, 33, 64 and 65.
+
+```bash
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+npm run preflight
+npm run typecheck
+npm run build
+npm run test:unit
+npm run test:integration
+npm run test:e2e
+node --test dist/test/day3/campaign-correction.test.js
+```
+
+Unit 40/40, live integration 8/8, end-to-end 4/4 and C01 6/6 passed.
+Full regression reran AC7 on topic `financial.events.v1.83985578560e`
+and the cap race in `p2_analytics_8d51ba9309de`.
+
+### Retained-data comparison and infrastructure restoration
+
+The existing read-only snapshots ran before any Day 4 live fixture.
+The final comparison matched the low and high positions of all 47 original
+financial topics and the committed offsets of all 40 original groups with
+commits. Every original topic was present. MongoDB snapshots matched by
+count and hash across 55 original databases, 86 collections and 134
+documents. The two MongoDB snapshot files were byte-identical.
+
+**Strict group inventory comparison failed.** Seven original groups with
+empty commit sets disappeared from Kafka's listing. The broker loaded
+each with zero members at 13:56:44 Panama time. At 14:06:44 its scheduled
+group metadata cleanup generated seven tombstones with matching
+partition counts (10, 14, 22, 32, 33 and 41, with two on 33). This accounts
+for the listing difference without a committed-position change. No
+group recreation or offset operation was performed. Original group-list
+equality remains a caveat for owner review.
+
+Both original containers returned to stopped (Kafka exit 143, MongoDB
+exit 0), with matching IDs and volume names and paths. The approved
+architecture SVG, Compose file, dependency lockfile and workflow matched
+the accepted revision byte for byte. Snapshots and the broker excerpt
+are retained under `.runtime/day4`.
+
+```bash
+docker compose start kafka mongodb
+node .runtime/day3/retained-scan.cjs > .runtime/day4/kafka-before.log
+node .runtime/day3/c01/mongo-snapshot.cjs > .runtime/day4/mongo-before.json
+node .runtime/day3/retained-scan.cjs .runtime/day4/kafka-before.log > .runtime/day4/kafka-after.log
+node .runtime/day3/c01/mongo-snapshot.cjs .runtime/day4/mongo-before.json > .runtime/day4/mongo-after.json
+cmp .runtime/day4/mongo-before.json .runtime/day4/mongo-after.json
+bash scripts/infra.sh stop
+docker compose ps -a
+docker volume inspect p2-revenue-learning-analytics_kafka-data p2-revenue-learning-analytics_mongodb-data
+shasum -a 256 -c .runtime/lockfile.sha256
+git diff --exit-code HEAD -- docs/architecture/application-architecture.svg compose.yaml package-lock.json .github/workflows
+git diff --check
+```
+
+The Day 3 scan's Kafka comparison recorded the original-group mismatch and
+exited before its final retained-record scan. The initial pre-test scan
+recorded its bounds and finished. All runtime tests used synthetic fixture
+names. The only original-topic test operation was the existing read-only
+dependency metadata probe.
+
+| Capability | Criterion | Day 4 evidence and remaining boundary |
+| --- | --- | --- |
+| C4/C5 | AC1 · Confirm $100 | Verified in the retained confirmed purchase report and the net report's gross. |
+| C4 | AC2 · Purchase duplicates | Verified in purchase integration and end-to-end regression. |
+| C4/C5 | AC3 · $30 refund leaves $70 | Verified through the scoped net report after durable reconciliation. |
+| C4 | AC4 · Refund duplicates | Verified for identical and fresh-ID delivery, including early duplicates. |
+| C3/C4/C7 | AC5 · Immutable identity conflict | Verified locally by rejection and held Kafka positions. Durable quarantine remains deferred. |
+| C4 | AC6 · Cumulative refund cap | Verified by independent-client concurrency, exact-cap application, over-cap rejection and transaction rollback. |
+| C3/C6/C7 | AC7 · Interruption | Verified by natural redelivery after known durable persistence. Ambiguous MongoDB commit recovery remains deferred. |
+| C6/C8 | AC8 · Authorized replay | Deferred. The owner scope authorizes natural redelivery. |
+| C6/C7 | AC9 · Delayed refund | Verified with durable pending cases, restart, concurrent arrival and reconciliation, and historical coverage holds. |
+| C1/C5 | AC10 · Tenant authorization | Verified for admission, reconciliation and both report endpoints. |
+| C2/C3/C7 | AC11 · Live integration and position | Verified within one local failure domain. Original commit positions matched with the group-list caveat above. |
+| C8 | AC12 · Evidence and audit | Partial. Local regression and documentation are recorded. Remote CI and independent learner proficiency remain open. |
+
+P2-T03 remains active for learner practice and owner review of the
+group inventory caveat. P2-T04 remains pending. Guided implementation used
+100% CHEAT MODE with AI assistance. The [learner handoff](HANDOFF.md#day-4-learner-handoff)
+reserves coding, debugging and failure defense for the learner.
+
+### Day 4 effort and budget
+
+Measured AI-assisted elapsed time from the first timestamp at 13:56:13
+to this checkpoint at 14:11:35 Panama time was 15m 22s.
+This interval includes runtime waits. Initial task and preflight review
+before the first timestamp remains unmeasured. With the separate 1m 15s
+discovery entry, the recorded remaining Day 4 allocation is 133m 23s of
+150m and the implementation balance is 531m 42s of 600m. Publication
+effort remains separate. Independent Day 4 learner time is unreported
+and excluded from the calculation.
+
+## P2-T03 applied refund count exercise
+
+The owner authorized bounded guided coding in 100% CHEAT MODE on
+December 2, 2026. Local HEAD and origin/main both point to
+`41a0b460f7fdd202dc2c1e14f70bbebbc5673ce7`. The locally verified Day 4
+implementation is the exercise baseline. The tracker keeps P2-T03 as the
+sole active ticket.
+
+| Source, mastery priority and responsibility | First-person customer reasoning |
+| --- | --- |
+| A · OWN · `PurchaseLedger.netRevenue` · C4/C5, AC3/AC4/AC6 | I count each distinct applied effect while totaling its amount in one snapshot. Pending, rejected and historical coverage cases leave this count unchanged. |
+| A · OWN · `FinancialPipeline.netRevenue`, `PurchaseReportController.netRevenue` · C1/C5, AC10 | I keep the credential-derived scope and forward the same report fields through the existing path. |
+| B · HANDOFF/VERIFY · refund ledger integration and refund reconciliation e2e · C2/C3/C6/C7/C8, AC5/AC9/AC11/AC12 | I first prove the response field is missing, then show that ledger decisions, broker positions, retained data and report values survive the change. |
+
+The allowed source change is the ledger's snapshot accumulator and return
+type. The affected evidence includes the two refund test files, runbook,
+progress and handoff. Verification uses pinned local runtime and isolated
+synthetic fixtures. Financial persistence, reconciliation, owner acceptance,
+administrative recovery, remote CI and publication stay outside scope.
+
+### Applied refund count RED and GREEN
+
+```bash
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+npm run build
+node --test dist/test/e2e/refund-reconciliation.test.js dist/test/integration/refund-ledger.test.js
+shasum -a 256 -c .runtime/day4/applied-count/source-before.sha256
+```
+
+RED exited 1 with five expected failures. The expected field was absent
+from the two HTTP responses and three ledger reports, while their existing
+amounts matched. Every application source checksum matched the pre-exercise
+manifest. RED fixture suffixes were `8adaa4dd6eb5` for reconciliation,
+`4121400f86d9` for applied redelivery, `7ba0b25c432c` for the cap race,
+`4990dbed0893` for rollback and `64f8fae9caec` for concurrent reconciliation.
+
+GREEN adds one BigInt increment per document visited by the existing
+tenant/source-scoped refund effects cursor and serializes that count as a
+decimal string. The cursor, MongoDB snapshot session, query, financial
+writes and cleanup retain their behavior. The pipeline already forwards the
+ledger result, and the controller already spreads the totals object into
+the HTTP response. The confirmed purchase report still has its original
+response shape. The separate applied-redelivery fixture preserves the
+reconciliation fixture's committed-next-7/broker-end-8 conflict checkpoint.
+
+All five focused GREEN cases passed. The HTTP tests showed count "0"
+during pending and both early retries, count "0" for Academy B, and the
+settled Academy A amounts "10000", "3000", and "7000" with count "1".
+Historical coverage, exact large totals, and the held conflict retained
+count "1". Applied redelivery preserved the complete effect document
+and count "1" across identical and fresh event IDs, with committed next
+and broker end both 4. The live integration checks observed count "1"
+after the $60 race and its retries, count "2" at the $100 cap and after
+rejecting an extra cent, and count "2" with amount "9000" after concurrent
+reconciliation. The rollback case returned count and applied amount "0".
+
+| Synthetic fixture | Focused GREEN suffix | Regression suffix |
+| --- | --- | --- |
+| Delayed reconciliation and conflict | `0fc2d7f50030` | `3de5896bfab4` |
+| Applied redelivery | `b6f061ba4bd7` | `046c34d3fe6a` |
+| Cumulative cap | `b7379824dc79` | `eace3cdc099f` |
+| Receipt rollback | `e1dad6891cbf` | `67b024585770` |
+| Concurrent reconciliation | `5065fe924d35` | `b855d812fd13` |
+
+The suffixes identify `p2_analytics_<suffix>` databases. The two HTTP
+fixtures also use topic `financial.events.v1.<suffix>` and group
+`p2-financial-consumer-<suffix>`. The exercise's only application source
+delta is `src/ledger/purchase-ledger.ts`.
+
+### Applied refund count regression and independent snapshots
+
+On Darwin ARM64 with pinned Node.js 24.23.0 and npm 11.21.3, preflight,
+type checking and build passed. The full regression passed 40 unit,
+8 live integration, 5 end-to-end and 6 C01 compatibility cases. The
+exercise logs and fixture identifiers are retained in
+`.runtime/day4/applied-count/{red,green-focused,green-regression}.log`.
+
+```bash
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+npm run preflight
+npm run typecheck
+npm run build
+node --test dist/test/e2e/refund-reconciliation.test.js dist/test/integration/refund-ledger.test.js
+npm run test:unit
+npm run test:integration
+npm run test:e2e
+node --test dist/test/day3/campaign-correction.test.js
+```
+
+The fresh baseline and after scans both completed. They matched all 62
+original topic names, positions on 61 financial topics, all 54 original
+group names and commit sets, and SHA-256 fingerprints of all 184 original
+decoded broker records. The after scan read 241 records including the
+new fixtures. The independent Kafka report lists inventory, commits and
+records separately. MongoDB snapshots matched byte for byte across 81
+original databases, 187 collections and 266 documents. Both original
+containers returned to stopped with matching IDs, exit codes and volume
+paths. The approved architecture SVG, Compose file, lockfile and workflow
+matched the published baseline. The pre-existing Day 4 evidence files
+matched their pre-exercise hashes.
+
+```bash
+evidence=.runtime/day4/applied-count
+docker compose start kafka mongodb
+node "$evidence/retained-scan.cjs" > "$evidence/kafka-before.log"
+node .runtime/day3/c01/mongo-snapshot.cjs > "$evidence/mongo-before.json"
+# Run RED and the pinned regression between the two snapshots.
+node "$evidence/retained-scan.cjs" > "$evidence/kafka-after.log"
+python3 "$evidence/compare-kafka.py" "$evidence/kafka-before.log" "$evidence/kafka-after.log" > "$evidence/kafka-comparison.json"
+node .runtime/day3/c01/mongo-snapshot.cjs "$evidence/mongo-before.json" > "$evidence/mongo-after.json"
+cmp "$evidence/mongo-before.json" "$evidence/mongo-after.json"
+bash scripts/infra.sh stop
+docker compose ps -a
+cmp "$evidence/containers-before" "$evidence/containers-after"
+cmp "$evidence/volumes-before" "$evidence/volumes-after"
+shasum -a 256 -c "$evidence/prior-day4-evidence.sha256"
+shasum -a 256 -c .runtime/lockfile.sha256
+git diff --exit-code HEAD -- docs/architecture/application-architecture.svg compose.yaml package-lock.json .github/workflows
+git diff --check
+```
+
+The earlier group inventory failure and incomplete retained-record scan
+remain open for separate authorized diagnostic review. The new snapshots
+establish preservation across this exercise. They cover the local P2
+fixtures and decoded Kafka record fields. Remote CI and independent
+practice stay open under AC12. P2-T03 stays in progress with owner
+acceptance open. The next checkpoint is the [separate learner debugging
+and catastrophic failure defense](HANDOFF.md#applied-refund-count-exercise-checkpoint).
+
+### Applied refund count effort
+
+Measured exercise AI-assisted elapsed time was 9m 05s from 14:22:26
+through 14:31:31 Panama time, including test and tool waits.
+The original 30-minute learner assignment, 150-minute Day 4 allocation and
+600-minute implementation budget remain in force. The recorded Day 4
+balance is 124m 18s and overall balance is 522m 37s. Independent learner
+elapsed time is unreported and excluded.
+
+## P2-T03 final diagnostic investigation
+
+The owner authorized read-only diagnostic verification on December 2, 2026
+against published baseline `41a0b460f7fdd202dc2c1e14f70bbebbc5673ce7` and
+the retained local P2-T03 implementation. P2-T03 remains the sole active
+ticket. Owner acceptance is open and P2-T04 remains pending.
+
+| Source, mastery priority and responsibility | First-person customer reasoning |
+| --- | --- |
+| A · OWN · refund reconciliation end-to-end evidence · C3/C4/C5/C7, AC3/AC4/AC5/AC11 | I match the original $30 refund to its effect and use committed next and broker end to explain the conflicting record that remains unfinished. |
+| B · COLLABORATE · scanner, committed offsets and broker coordinator logs · C2/C3/C6/C7, AC7/AC9/AC11 | I separate changes in consumer group metadata from changes in processing positions and financial records. I state which evidence supports the cleanup attribution. |
+| B · HANDOFF/VERIFY · prior and fresh snapshots · C8, AC12 | I preserve the original failure, complete the record comparison in a separate observation, and leave the acceptance decision with the owner. |
+| C · UNDERSTAND · ambiguous MongoDB commit defense · C3/C6/C7 | I explain what an independent read of durable refund state and Kafka positions could establish after a lost commit response. |
+
+The bounded change affects evidence, progress and handoff documentation.
+Diagnostics use existing read-only scanners, a separate ignored output
+directory and the existing Kafka service. The scope preserves tracked
+source, verification scripts, offset state, financial records and volumes.
+
+### Learner diagnostic and failure defense
+
+The learner-supplied output matches the retained GREEN fixture
+`3de5896bfab4`. Its worker logged `Conflicting immutable refund identity`.
+The original refund was at partition 0, offset 0. The first settled net
+was "7000" with applied refund count "1". The final committed next was
+"7" and broker end was "8", so offset 7 remained unfinished. The e2e
+assertions verify the first settled response and the unchanged final
+report after the conflicting delivery. The fresh Kafka snapshot also
+observed that group's next 7 and topic end 8. The learner completed
+**guided hands-on debugging**.
+
+The ambiguous MongoDB refund commit response defense is **guided conceptual
+learning**, as supplied by the owner. The distinction in the exercise is
+between evidence of a durable receipt, case, refund effect and financial
+state, and uncertainty when a commit response is lost. AC7 exercised
+redelivery after known durable persistence. Ambiguous commit recovery has
+no fault-injection result. Independent proficiency remains unassessed.
+Learner elapsed time is unreported.
+
+### Original group inventory and cleanup correlation
+
+The original strict comparison failed before the post-test retained-record
+scan. Its unchanged `kafka-after.log` has only the starting snapshot.
+The original before inventory listed 47 groups. The after inventory
+listed 54, comprising 40 surviving original groups and 14 new fixture
+groups. Every existing committed-offset set in the original 40
+commit-bearing groups matched. The seven missing groups each had an
+explicit empty set and each loaded with zero members in the broker log.
+
+| Missing group ID | Original committed-offset set | `__consumer_offsets` partition in broker log |
+| --- | --- | --- |
+| `p2-financial-consumer-02b5211427c7` | `[]` | 14 |
+| `p2-financial-consumer-2a4bee0db0da` | `[]` | 22 |
+| `p2-financial-consumer-305fcbe3c074` | `[]` | 41 |
+| `p2-financial-consumer-ae3d064e2e74` | `[]` | 32 |
+| `p2-financial-consumer-ddcaed07e714` | `[]` | 33 |
+| `p2-financial-consumer-e67558215c7c` | `[]` | 33 |
+| `p2-financial-consumer-e70565ca9427` | `[]` | 10 |
+
+At 13:56:44 Panama time, the broker logged each group ID and its internal
+partition. At 14:06:44 the coordinator logged group metadata cleanup on
+the same partitions, with two tombstones on partition 33 and one on each
+of 10, 14, 22, 32 and 41. The startup configuration gives a 600,000 ms
+cleanup interval and 50 internal offsets partitions. The missing names,
+empty sets, timestamps and per-partition tombstone counts are direct
+observations. Attribution of each disappearance to that cleanup is a
+strong inference because the cleanup entries report partition totals and
+omit tombstone keys. The original strict inventory failure stands.
+
+### Fresh historical record comparison
+
+The original scanner uses KafkaJS 2.2.4, administrative topic and offset
+reads, and direct broker Fetch requests from each snapshotted low
+boundary to its high boundary. Its scan loop is bounded by 30 seconds,
+100 Fetch requests and 10,000 records, with a 250 ms maximum wait and a
+1 MiB fetch limit. The original comparison argument checked group commit
+arrays before Fetch, so a missing group compared as absent against an
+empty array and halted the record phase.
+
+The fresh run supplied no historical comparison argument. It read
+241 summaries across 76 financial topics and 192 partitions in 75 Fetch
+requests. It reached every snapshotted end and its opening and closing
+snapshots matched. The diagnostic created no Kafka consumer group
+membership and advanced no offsets. Compared independently to the original
+baseline, all 132 record summaries and all 135 partition boundaries from
+47 original financial topics matched. All 40 original commit-bearing
+groups still matched. The same seven original empty groups remain absent.
+The fresh topic, group and offset inventory also matched the applied-count
+exercise's after snapshot.
+
+The historic baseline recorded each record's offset, schema version,
+event ID and campaign length. Fourteen summaries also recorded the actual
+campaign ID because its length was 33–64. The baseline recorded
+`statusByGroup`, which derives from the corresponding group observations.
+The record comparison excludes that derivation and checks the group
+inventory and committed offsets separately. Kafka keys, headers, timestamps
+and full payload bytes were outside the historical summary. The result
+establishes equality of those recorded summary fields and boundaries.
+The later 184-record decoded-message digest check applies to its own
+baseline.
+
+### Verification harness review
+
+The applied-count harness captures complete scans independently and then
+prints separate group-inventory, committed-offset and record comparisons
+before asserting final status. That addresses the earlier fail-fast
+weakness for metadata differences **between completed scans**. The scanner
+still asserts equality of its entire opening and closing snapshots before
+printing coverage, and the Python reader also requires full snapshot
+equality. A group-only change **during** one scan can still suppress the
+independent data verdicts. The smallest justified improvement is to emit
+coverage and separate within-scan group metadata drift from financial
+positions and commits before returning the strict final status. Keep the
+existing checks for complete record coverage and stable financial
+positions. The harness review made no code or script changes.
+
+### Commands and restoration
+
+Pinned Node.js 24.23.0 ran the existing scanner on Darwin ARM64 with the
+retained Kafka 4.3.2 service. Kafka alone was started. It returned to
+exited 143, and MongoDB stayed exited 0. Container identity, status,
+exit codes, volume names and mountpoints matched. Original evidence and
+application and test source passed SHA-256 checks. Local HEAD and
+origin/main still point to the published baseline.
+
+```bash
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+evidence=.runtime/day4/final-diagnostic
+rg -n '3de5896bfab4.*Conflicting immutable refund identity|Refund reconciliation evidence.*3de5896bfab4' .runtime/day4/applied-count/green-regression.log
+rg -n 'offsets.topic.num.partitions|offsets.retention.check.interval.ms' .runtime/day4/kafka-container.log
+docker compose ps -a
+docker compose start kafka
+docker compose exec -T kafka /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:9092 --command-config /dev/stdin <<<'request.timeout.ms=3000
+default.api.timeout.ms=5000'
+node .runtime/day3/retained-scan.cjs > "$evidence/kafka-fresh.log" 2> "$evidence/kafka-fresh.stderr"
+docker compose stop kafka
+docker compose ps -a
+cmp "$evidence/containers-before" "$evidence/containers-after"
+cmp "$evidence/volumes-before" "$evidence/volumes-after"
+shasum -a 256 -c "$evidence/prior-evidence.sha256"
+shasum -a 256 -c "$evidence/source-tests-before.sha256"
+git diff --check
+```
+
+Inline Python compared the `BEFORE` entries of
+`.runtime/day4/kafka-{before,after}.log` and parsed the matching coordinator
+lines in `.runtime/day4/kafka-container.log` into
+`original-inventory.json`. A second inline Python comparison verified
+coverage, original topic boundaries, commit sets and selected record fields
+against `kafka-fresh.log`, and checked the fresh inventory against
+`.runtime/day4/applied-count/kafka-after.log`. Its results are in
+`retained-record-comparison.json`. All new output is under
+`.runtime/day4/final-diagnostic`.
+
+### Engineering acceptance recommendation
+
+**Recommend ACCEPT WITH CAVEATS for the bounded P2-T03 local implementation.**
+The completed record comparison closes the earlier retained-record
+verification gap for the captured fields. The prior inventory failure and
+the scope of the cleanup inference remain part of the audit record.
+The earlier C1–C8 and AC1–AC12 classifications continue to apply. AC11's
+local position and record-summary evidence is now complete at the stated
+scope. AC12 remains partial with guided coding, guided hands-on debugging
+and guided conceptual failure defense documented. Remote CI and
+independent learner proficiency remain open. AC8 administrative replay,
+historical ledger migration, ambiguous-commit injection and recovery proof,
+durable conflict quarantine, production controls and production-scale
+or business-impact validation remain outside the observed evidence.
+Existing approved asset handoff gaps remain open. The owner retains
+the acceptance decision. P2-T03 stays active and P2-T04 stays pending.
+
+### Final diagnostic effort
+
+Measured AI-assisted diagnostic elapsed time was 3m 25s from 14:35:57
+through 14:39:22 Panama time, including tool and broker waits.
+Added to the prior recorded 77m 23s, cumulative implementation effort is
+80m 48s. The recorded Day 4 balance is 120m 53s of 150m, and the
+overall balance is 519m 12s of 600m. Learner elapsed time is unreported
+and excluded. The original learner allocation remains 30 minutes.
+
+## P2-T03 owner acceptance and Day 4 closeout
+
+On December 2, 2026 the owner accepted the bounded local P2-T03
+implementation **WITH CAVEATS**. The accepted published parent is
+`41a0b460f7fdd202dc2c1e14f70bbebbc5673ce7`. The scope updates the tracker
+and engineering documentation, checks retained local evidence and
+protected files, and prepares the GitHub candidate for owner review.
+
+The accepted scope covers natural Kafka redelivery after known durable
+MongoDB persistence, immutable purchase and refund effects, atomic
+cumulative refund enforcement under concurrent clients, and durable
+pending reconciliation across restart. Admission, reconciliation and
+reporting stay tenant-scoped. Gross, applied refunds, net revenue and
+`appliedRefundCount` are exact decimal strings from one authorized net
+report snapshot. Confirmed purchase reporting and C01 campaign
+compatibility are covered by the retained regression.
+
+The tracker records P2-T01, P2-T02 and P2-T03 as
+`accepted_with_caveats`, P2-T01-C01 as `accepted` and P2-T04 as
+`pending`. The active pointer is null and the work-in-progress limit is
+one. [The Day 4 acceptance matrix](#phases-35--reconciliation-scoped-net-revenue-and-regression)
+and [final diagnostic review](#engineering-acceptance-recommendation)
+preserve C1–C8 and AC1–AC12. The owner decision closes the bounded ticket
+without extending the observed scope.
+
+### Closeout verification
+
+The current pinned preflight passed on Darwin ARM64 with Node.js
+24.23.0, npm 11.21.3, Docker Engine 29.9.3 and Compose v5.7.0. HEAD and
+the local origin/main reference matched the accepted published parent.
+Read-only review matched the prior successful type check and build, all
+59 passing cases (40 unit, 8 live integration, 5 end-to-end and 6 C01)
+and all five expected applied-refund-count RED failures followed by five
+focused GREEN passes. The RED source checksum record and the final
+source and test manifest both passed their respective checks.
+
+Recomputing the newer Kafka comparison matched 184 original decoded
+record fingerprints, original group inventory and committed offsets.
+The MongoDB snapshot files matched byte for byte for 266 original
+documents. The earlier strict Kafka group inventory check still failed.
+The seven missing groups each had an empty commit set. The matching
+internal partition counts strongly support scheduled metadata cleanup.
+Individual tombstone keys remain unverified. The independent final scan
+matched all 132 historical record summaries, 135 original financial
+partition boundaries and all original committed offsets. Its historical
+baseline captured selected record fields.
+
+Read-only inspection matched the prior stopped state, container IDs, exit
+codes and retained volume names and paths. Kafka stayed exited 143 and
+MongoDB stayed exited 0. Application and test source matched the final
+diagnostic manifest. The approved architecture SVG, Compose configuration,
+dependency manifest, lockfile, scripts and workflow matched the accepted
+parent. Closeout used retained live execution evidence.
+
+```bash
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+evidence=.runtime/day4/closeout
+npm run preflight
+docker compose ps -a
+docker inspect --format '{{.Id}} {{.Name}} {{.State.Status}} {{.State.ExitCode}}' $(docker compose ps -aq kafka mongodb) > "$evidence/containers"
+docker volume inspect --format '{{.Name}} {{.Mountpoint}}' p2-revenue-learning-analytics_kafka-data p2-revenue-learning-analytics_mongodb-data > "$evidence/volumes"
+cmp .runtime/day4/final-diagnostic/containers-after "$evidence/containers"
+cmp .runtime/day4/final-diagnostic/volumes-after "$evidence/volumes"
+shasum -a 256 -c .runtime/day4/final-diagnostic/source-tests-before.sha256
+shasum -a 256 -c .runtime/day4/final-diagnostic/prior-evidence.sha256
+shasum -a 256 -c .runtime/day4/applied-count/prior-day4-evidence.sha256
+python3 .runtime/day4/applied-count/compare-kafka.py .runtime/day4/applied-count/kafka-before.log .runtime/day4/applied-count/kafka-after.log > "$evidence/applied-count-comparison.json"
+cmp "$evidence/applied-count-comparison.json" .runtime/day4/applied-count/kafka-comparison.json
+cmp .runtime/day4/applied-count/mongo-before.json .runtime/day4/applied-count/mongo-after.json
+shasum -a 256 -c .runtime/lockfile.sha256
+git diff --exit-code HEAD -- compose.yaml package-lock.json package.json .github/workflows scripts docs/architecture/application-architecture.svg
+git diff --check
+```
+
+Inline assertions checked exact tracker statuses, suite counts, RED failure
+fields, evidence totals and the earlier inventory discrepancy. Results are
+retained in `.runtime/day4/closeout/retained-checks.json`.
+
+### Accepted caveats and learner evidence
+
+Day 4 implementation and applied-refund-count coding were guided
+AI-assisted work in 100% CHEAT MODE. Guided hands-on refund conflict
+debugging is complete. Ambiguous MongoDB refund commit response defense
+was guided conceptual learning. Independent coding and debugging
+proficiency remain unassessed. Learner elapsed time is unreported.
+
+| Criterion or area | Remaining caveat |
+| --- | --- |
+| C6/C8 · AC8 | Administrative replay remains deferred. |
+| C3/C6/C7 · AC7 | The live recovery case follows known durable persistence. Ambiguous MongoDB commit fault injection remains untested. |
+| C4/C5/C6 · AC3/AC5/AC9 | Historical ledger migration and durable conflict quarantine remain deferred. |
+| C8 · AC12 | Remote CI is unobserved. Full image security review and the previously recorded development dependency advisories remain open. |
+| C1/C2/C3 | Local MongoDB runs without database credentials and broker transport is plaintext within the trusted local topology. Production identity, encrypted transport and resilience remain unverified. |
+| C7/C8 · AC11/AC12 | The remaining harness improvement is to report group inventory, committed offsets and retained records independently when group metadata changes during a scan. Implementation requires separate scope approval. |
+| C8 · Portfolio and outcomes | Missing original architecture assets remain open. Production scale, resilience and business impact remain unverified. The business targets and capacity model retain their original limits. |
+
+### Day 4 closeout effort
+
+Measured AI-assisted closeout elapsed time was 2m 37s from 14:43:42
+through 14:46:19 Panama time, including verification waits. Added to
+80m 48s, cumulative recorded implementation effort is 83m 25s. The
+Day 4 balance is 118m 16s of 150m, and the overall balance is 516m 35s of
+600m. Publication effort is tracked separately. Unreported learner
+elapsed time is excluded.

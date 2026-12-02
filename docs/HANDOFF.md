@@ -364,3 +364,299 @@ The earlier exercise instructions record the original assignment.
    remaining assets and remote CI as outstanding. Confirm the file set,
    destination and any commit, push or CI authorization with the owner
    at the publication checkpoint.
+
+## Day 4 guided TryClaim walkthrough
+
+100% CHEAT MODE is AI-assisted guided implementation. Learning priority
+A covers independent mastery, B covers working fluency, and C covers context.
+Each source row identifies a separate engineering responsibility.
+
+| Source, mastery priority and responsibility | First-person customer reasoning |
+| --- | --- |
+| A · OWN · `FinancialPipeline.persistThenCommit`, `test/e2e/natural-redelivery.test.ts` · AC7 | I let Kafka advance only after the academy's purchase is durable. If the worker disappears before that acknowledgment, I can resume the same group and count the original purchase once. I read the group position and original database records with independent clients. |
+| A · OWN · `parseFinancialEvent`, `EventsController.admit`, `PurchaseLedger.persist` · C1/C2/C4 | I use the reporting provider's confirmed event shape and the producer credential to identify who can submit it. I distinguish delivery retries from a second refund or a conflicting refund identity and retain the first durable evidence. |
+| A · OWN · `PurchaseLedger.resolveRefund`, `finishRefund` · C4/C6 · AC4–AC6/AC9 | I reserve the refunded amount against the shared purchase balance with a conditional MongoDB update. I store the resulting amount, immutable effect and case decision together. Two distinct $60 refunds competing over a $100 purchase leave one $60 effect. |
+| B · COLLABORATE · `PurchaseLedger.reconcileDue`, `FinancialPipeline.scheduleRefundPass` · C6/C7 | I leave a refund open when its purchase has yet to arrive. I keep the case's age and source position, revisit due work in bounded batches, and surface historical coverage for review. |
+| A · OWN · `PurchaseLedger.netRevenue`, `PurchaseReportController.assertScope` · C1/C5 · AC3/AC10 | I show each academy its own gross, applied refunds and exact net from one snapshot. I surface local coverage and open obligations alongside the amounts. |
+| C · UNDERSTAND · [production architecture](architecture/architecture.md) · C3/C6/C7 | I distinguish the recovery behavior I can reproduce on one broker and one database member from production resilience, historical migration and administrative replay. |
+| B · HANDOFF/VERIFY · `test/integration/refund-ledger.test.ts`, `test/e2e/refund-reconciliation.test.ts`, [Day 4 evidence](EVIDENCE.md#p2-t03-day-4-authorization-and-change-boundaries) · C8/AC12 | I check the cap with separate clients and verify the Kafka positions, immutable effects and HTTP response. I hand off practice and operational checks with concrete evidence. |
+
+## Day 4 learner handoff
+
+### Independent coding · 30 minutes
+
+Add `appliedRefundCount` to the net revenue response as an exact decimal
+string. Count each distinct applied refund effect visible in the same
+tenant/source snapshot as gross and net. Keep every existing field and its
+meaning. Preserve the confirmed purchase report.
+
+- **5 minutes · trace.** Start at `PurchaseReportController.netRevenue` and
+  `FinancialPipeline.netRevenue`. Identify where the controller forwards the
+  totals, then find the refund effects cursor and snapshot session in
+  `PurchaseLedger.netRevenue` in `src/ledger/purchase-ledger.ts`.
+- **15 minutes · code.** Extend `NetRevenueTotals` and
+  `PurchaseLedger.netRevenue`. Add a RED assertion to the `reportBody` helper
+  and checkpoints in `test/e2e/refund-reconciliation.test.ts`. The controller
+  spreads the totals, so inspect its response before deciding whether it
+  needs an edit. Guided hint: compare the BigInt count beside the gross amount
+  in `PurchaseLedger.confirmedTotal`.
+- **10 minutes · verify.** Academy A should return `"0"` while its $30 refund
+  is pending and `"1"` after it applies against its $100 purchase. Identical
+  and fresh-ID duplicates preserve `"1"`. A coverage-review case and a
+  rejected over-cap refund contribute zero. Academy B's count remains `"0"`.
+  Gross, applied amount and net remain `"10000"`, `"3000"` and `"7000"`
+  at the first settled A checkpoint. Use the runbook to start and restore
+  local infrastructure and run these commands.
+
+```bash
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+npm run preflight
+npm run typecheck
+npm run build
+node --test dist/test/e2e/refund-reconciliation.test.js dist/test/integration/refund-ledger.test.js
+npm run test:unit
+```
+
+Record the failing assertion before your change, the passing output after
+it and your actual elapsed time. This assignment is reserved for the learner.
+
+### Independent debugging · held Kafka position
+
+In the isolated refund end-to-end test, reproduce the final conflict and
+capture the worker reason, partition, committed next position and broker end.
+Explain why next 7 and end 8 place the conflicting event at offset 7.
+Compare the first case's canonical amount and provenance to the conflict
+and show how the report and receipt count stayed stable. Work with the
+isolated fixture and preserve the original broker state.
+
+### Catastrophic failure defense · uncertain financial outcome
+
+Walk through an on-call report of a worker losing the MongoDB commit response
+during refund processing. Describe what majority-committed receipt, case,
+refund effect and purchase state would establish, and what an unknown
+response leaves open. Explain how an independent observer and the committed
+Kafka position would narrow the diagnosis. Distinguish this tabletop
+exercise from the AC7 test, where the original transaction was already known
+durable. Keep provider payment outcomes and administrative recovery as separate
+owner decisions.
+
+AI assistance covers the guided work and evidence. Independent coding,
+debugging and failure defense remain for the learner. Learner time is
+unreported for Day 4.
+
+## Applied refund count exercise checkpoint
+
+The 30-minute coding assignment above was completed as guided AI-assisted
+work in 100% CHEAT MODE. Independent coding proficiency remains unassessed.
+The independent debugging and catastrophic failure defense exercises remain
+open. The commands below are for the learner or a separately authorized
+diagnostic review.
+
+| Source, mastery priority and responsibility | First-person customer reasoning |
+| --- | --- |
+| A · OWN · `PurchaseLedger.netRevenue` | I increment a BigInt once per immutable applied effect inside the same cursor that adds its value. The pending case and retry receipts can coexist while the count remains tied to the financial effect. |
+| B · HANDOFF/VERIFY · refund report tests and Kafka evidence | I check that the report remains exact through retries and rejected cases, and I distinguish a held processing position from a changed group listing. |
+
+### Independent debugging · refund conflict at offset 7
+
+Use the isolated GREEN fixture from the current exercise. Extract the
+topic and group IDs from the retained output, and identify the logged
+immutable refund conflict and its final processing position.
+
+```bash
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+evidence=.runtime/day4/applied-count
+rg -n 'Conflicting immutable refund identity|Refund reconciliation evidence' "$evidence/green-regression.log"
+read -r topic group <<<"$(node -e '
+  const line = require("node:fs").readFileSync(process.argv[1], "utf8").split("\n")
+    .find(line => line.startsWith("Refund reconciliation evidence "));
+  const { topic, group } = JSON.parse(line.slice("Refund reconciliation evidence ".length));
+  console.log(topic, group);
+' "$evidence/green-regression.log")"
+```
+
+For an authorized live diagnostic, use the existing services and restore
+their initial state after reading. The KafkaJS admin client reads both
+positions. The single-record fetch disables automatic commits.
+
+```bash
+docker compose ps -a
+docker compose start kafka
+for attempt in {1..10}; do
+  if docker compose exec -T kafka /opt/kafka/bin/kafka-broker-api-versions.sh \
+    --bootstrap-server kafka:9092 --command-config /dev/stdin <<<'request.timeout.ms=3000
+default.api.timeout.ms=5000' >/dev/null 2>&1; then break; fi
+  sleep 2
+done
+node - "$topic" "$group" <<'NODE'
+const { Kafka } = require('kafkajs');
+const [topic, groupId] = process.argv.slice(2);
+const admin = new Kafka({ brokers: ['127.0.0.1:19092'], requestTimeout: 4000 }).admin();
+(async () => {
+  await admin.connect();
+  const [commits] = await admin.fetchOffsets({ groupId, topics: [topic] });
+  const [position] = await admin.fetchTopicOffsets(topic);
+  console.log({ topic, groupId, committedNext: commits.partitions[0].offset, brokerEnd: position.high });
+})().finally(() => admin.disconnect()).catch(error => { console.error(error); process.exitCode = 1; });
+NODE
+docker compose exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh \
+  --bootstrap-server kafka:9092 --topic "$topic" --partition 0 --offset 7 \
+  --max-messages 1 --timeout-ms 5000 --consumer-property enable.auto.commit=false
+docker compose stop kafka
+docker compose ps -a
+```
+
+Compare the event at offset 7 with the originally applied $30 refund in
+`test/e2e/refund-reconciliation.test.ts`. Explain why committed next 7
+leaves offset 7 unfinished, and identify the assertions preserving receipts,
+the original refund effect and the report.
+
+### Separate diagnostic review · prior group cleanup and retained records
+
+Start with the original Day 4 files, outside the `applied-count` directory.
+These commands show the earlier stopped scan and separate missing group
+metadata from any difference in recorded committed offsets.
+
+```bash
+rg -n '^COVERAGE ' .runtime/day4/kafka-before.log .runtime/day4/kafka-after.log
+rg -n 'Loaded classic group .* with 0 members|tombstone records while cleaning up group metadata' \
+  .runtime/day4/kafka-container.log
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+def first_snapshot(path):
+    line = next(line for line in Path(path).read_text().splitlines() if line.startswith('BEFORE '))
+    return json.loads(line[7:])
+
+before = first_snapshot('.runtime/day4/kafka-before.log')
+after = first_snapshot('.runtime/day4/kafka-after.log')
+missing = sorted(set(before['groups']) - set(after['groups']))
+print('Missing group metadata:', {group: before['commits'].get(group, []) for group in missing})
+print('Changed committed offsets:', [group for group, commits in before['commits'].items()
+      if after['commits'].get(group, []) != commits])
+print('Changed topic positions:', [topic for topic, positions in before['positions'].items()
+      if after['positions'].get(topic) != positions])
+PY
+```
+
+To compare the earlier retained-record summaries, capture a fresh read-only
+scan only under separate authorization. Keep the old failing output.
+Use a new path and omit the optional baseline argument so the fresh scan records
+partition summaries. Compare original positions and record summaries
+independently of the earlier group inventory failure. The earlier summaries
+contain selected record fields, so a match has that limited scope.
+
+```bash
+export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+mkdir -p .runtime/day4/diagnostic-review
+docker compose ps -a
+docker compose start kafka
+for attempt in {1..10}; do
+  if docker compose exec -T kafka /opt/kafka/bin/kafka-broker-api-versions.sh \
+    --bootstrap-server kafka:9092 --command-config /dev/stdin <<<'request.timeout.ms=3000
+default.api.timeout.ms=5000' >/dev/null 2>&1; then break; fi
+  sleep 2
+done
+node .runtime/day3/retained-scan.cjs > .runtime/day4/diagnostic-review/kafka-fresh.log
+docker compose stop kafka
+docker compose ps -a
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+def partitions(path):
+    lines = Path(path).read_text().splitlines()
+    coverage = json.loads(next(line[9:] for line in lines if line.startswith('COVERAGE ')))
+    assert not coverage['incomplete'], path
+    result = {}
+    for line in lines:
+        if line.startswith('PARTITION '):
+            entry = json.loads(line[10:])
+            for record in entry['records']:
+                record.pop('statusByGroup')
+            result[(entry['topic'], entry['partition'])] = entry
+    return result
+
+before = partitions('.runtime/day4/kafka-before.log')
+fresh = partitions('.runtime/day4/diagnostic-review/kafka-fresh.log')
+changed = [key for key, entry in before.items() if fresh.get(key) != entry]
+print('Changed or missing original partition summaries:', changed)
+assert not changed
+PY
+```
+
+The catastrophic failure defense remains the earlier tabletop exercise.
+Use it to identify what independently observed majority-committed state
+and Kafka position could establish after an uncertain commit response.
+
+## P2-T03 final engineering acceptance review
+
+The learner's fixture `3de5896bfab4` output matched the retained conflict
+and first settled net revenue evidence. Guided hands-on debugging is complete.
+The ambiguous MongoDB commit response defense is recorded as guided conceptual
+learning. Independent proficiency remains unassessed and learner time is
+unreported.
+
+| Source, mastery priority and responsibility | First-person customer reasoning |
+| --- | --- |
+| A · OWN · refund reconciliation e2e, fixture `3de5896bfab4` | I tie the original $30 effect to offset 0 and explain why committed next 7 and broker end 8 leave the conflicting delivery unfinished. |
+| B · COLLABORATE · Kafka inventories, scanner and coordinator log | I keep group metadata drift separate from committed offsets and financial record summaries. I can explain why the observed cleanup counts support the attribution and where that evidence stops. |
+| C · UNDERSTAND · ambiguous commit defense | I can distinguish the evidence needed for a refund with a lost commit response from the known durable transaction exercised in AC7. |
+| B · HANDOFF/VERIFY · final diagnostic evidence | I present the bounded local results and remaining caveats to the owner for the acceptance decision. |
+
+Engineering recommends **ACCEPT WITH CAVEATS** for bounded local P2-T03.
+The fresh scan verified the historical record summaries and partition
+boundaries. The earlier seven-group inventory failure remains recorded
+separately. The [final diagnostic evidence](EVIDENCE.md#p2-t03-final-diagnostic-investigation)
+records the limits, harness recommendation and open criteria. Owner
+acceptance remains open and P2-T04 remains pending.
+
+## Day 4 publication candidate and proposed Day 5 entry
+
+The owner accepted bounded local P2-T03 **WITH CAVEATS**. The tracker is idle.
+The candidate targets GitHub `main` with expected published parent
+`41a0b460f7fdd202dc2c1e14f70bbebbc5673ce7`. The local HEAD and remote-tracking
+reference match that revision. Publication requires a separate owner decision.
+The local review patch and exact file hashes are under
+`.runtime/day4/closeout` as `publication-candidate.patch` and
+`publication-candidate.sha256`.
+
+| Candidate area | Files for owner review |
+| --- | --- |
+| Admission | `src/events/event-envelope.ts`, `src/events/financial-event.ts`, `src/events/purchase-event.ts`, `src/events/events.controller.ts` |
+| Ledger, Kafka pipeline and reporting | `src/ledger/purchase-ledger.ts`, `src/ledger/refund-case.ts`, `src/messaging/financial-pipeline.ts`, `src/reporting/purchase-report.controller.ts` |
+| Automated checks and fixtures | `test/e2e/natural-redelivery.test.ts`, `test/e2e/refund-reconciliation.test.ts`, `test/fixtures/recovery-worker.ts`, `test/fixtures/refund.ts`, `test/integration/refund-ledger.test.ts`, `test/unit/refund-event.test.ts` |
+| Tracker and documentation | `feature_list.json`, `AGENTS.md`, `README.md`, `PROGRESS.md`, `docs/EVIDENCE.md`, `docs/HANDOFF.md`, `docs/RUNBOOK.md`, `docs/architecture/architecture.md` |
+
+Keep synthetic credentials, local logs, diagnostic snapshots and build
+output in ignored paths. The approved architecture asset, Compose file,
+lockfile and manual-only workflow remain byte-exact. The workflow
+currently runs unit, integration and e2e checks. The retained C01 suite
+ran separately. The [owner acceptance evidence](EVIDENCE.md#p2-t03-owner-acceptance-and-day-4-closeout)
+provides the local evidence and publication caveats.
+
+| Source, mastery priority and engineering responsibility | First-person customer reasoning |
+| --- | --- |
+| A · OWN · finance ledger, scoped routes and report tests · C1/C4/C5 | I trace each scoped purchase and refund to the immutable effect used by reporting. I can explain the cumulative cap and the exact amount and count from the same snapshot. |
+| B · COLLABORATE · Kafka pipeline, diagnostics and security evidence · C2/C3/C6/C7 | I keep verified natural redelivery and original broker positions distinct from replay and an ambiguous commit response. I carry the group metadata caveat and harness improvement into review. |
+| C · UNDERSTAND · architecture and capacity model · C3/C8 | I explain which checks ran locally, what the single failure domain establishes, and which original portfolio assets and production evidence remain open. |
+| B · HANDOFF/VERIFY · tracker, workflow, evidence and review patch · C8/AC12 | I review the candidate against its exact parent and preserve the 59-case regression, missing-group evidence and guided practice classifications. I seek owner approval for publication and later activation. |
+
+### Proposed Day 5 entry checkpoint · P2-T04 pending
+
+1. Review the local candidate and expected parent with the owner. Before
+   any separately approved publication, confirm the actual GitHub parent,
+   exact file set and intended destination.
+2. Confirm the approved baseline for Day 5, idle tracker, stopped local
+   infrastructure and retained Day 4 evidence. Run the pinned
+   preflight before any proposed activation.
+3. Propose a bounded regression, CI, portfolio and handoff plan for
+   C1–C8 and AC1–AC12. Review the manual workflow's coverage, including
+   the separate C01 suite. Identify evidence needed for the full image
+   security review, existing development advisories and original
+   architecture assets. Keep independent learner validation and the
+   during-scan harness improvement visible as separate open work.
+4. Request owner scope and activation authority before P2-T04 moves.
+   Publication, remote CI and harness implementation each require
+   their applicable authorization.

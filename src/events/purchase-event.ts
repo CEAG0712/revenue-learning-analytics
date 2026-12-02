@@ -1,11 +1,11 @@
 import 'reflect-metadata';
 import { plainToInstance, Type } from 'class-transformer';
 import {
-  Equals, IsDefined, IsInt, IsISO8601, IsObject, IsString, Matches, Max, Min,
+  Equals, IsDefined, IsInt, IsObject, IsString, Matches, Max, Min,
   ValidateNested, validateSync,
 } from 'class-validator';
 
-const identifier = /^[A-Za-z0-9_-]{1,64}$/;
+import { EventEnvelope, identifier } from './event-envelope';
 
 class PurchasePayload {
   @IsString()
@@ -25,27 +25,9 @@ class PurchasePayload {
   currency!: 'USD';
 }
 
-export class PurchaseEvent {
-  @IsString()
-  @Matches(identifier)
-  eventId!: string;
-
+export class PurchaseEvent extends EventEnvelope {
   @Equals('purchase.confirmed')
   eventType!: 'purchase.confirmed';
-
-  @Equals(1)
-  schemaVersion!: 1;
-
-  @Equals('payments')
-  source!: 'payments';
-
-  @IsString()
-  @Matches(identifier)
-  tenantId!: string;
-
-  @IsISO8601({ strict: true, strictSeparator: true })
-  @Matches(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/)
-  occurredAt!: string;
 
   @IsDefined()
   @IsObject()
@@ -80,10 +62,10 @@ export function parsePurchaseEvent(input: unknown): PurchaseEvent {
   };
 }
 
-export function purchaseKey(event: PurchaseEvent): string {
+export function purchaseKey(event: Pick<EventEnvelope, 'tenantId' | 'source'> & { payload: { purchaseId: string } }): string {
   return JSON.stringify([event.tenantId, event.source, event.payload.purchaseId]);
 }
 
-export function eventKey(event: PurchaseEvent): string {
+export function eventKey(event: Pick<EventEnvelope, 'tenantId' | 'source' | 'eventId'>): string {
   return JSON.stringify([event.tenantId, event.source, event.eventId]);
 }

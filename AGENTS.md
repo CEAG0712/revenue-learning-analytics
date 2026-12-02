@@ -7,7 +7,9 @@ modeled, and local tests cannot establish production scale or business impact.
 The owner accepted P2-T01 with caveats and accepted its P2-T01-C01
 compatibility correction. Both Day 3 entry gates are satisfied. The owner
 accepted P2-T02 with caveats for the bounded purchase ledger and deterministic
-reporting. No ticket is active. P2-T03 and P2-T04 remain pending.
+reporting. The owner accepted P2-T03 with caveats for bounded local recovery,
+refund processing and scoped reporting. The tracker is idle. P2-T04 remains
+pending and requires owner activation.
 See [the tracker](feature_list.json), [progress](PROGRESS.md),
 [decisions](docs/architecture/decisions.md) and [evidence](docs/EVIDENCE.md).
 Preflight checks the top-level active ticket set and its tracker pointer.
@@ -44,7 +46,7 @@ Event, purchase and refund identities use tenant and source plus their respectiv
 identifier. Partition by tenant, source and purchase. Compare canonical immutable
 payloads to distinguish identical retries from conflicts. Preserve accepted
 financial effects across redelivery, even with a new delivery identifier.
-Use an atomic mechanism to enforce cumulative refunds in future tickets.
+Use the shared conditional atomic update to enforce cumulative refunds.
 Commit only after the required durable outcome. Preserve unresolved refunds
 durably for reconciliation. Do not infer database exclusivity from Kafka assignment.
 T01 persists an integration record. T02 and T03 own the financial ledger,
