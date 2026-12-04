@@ -663,8 +663,9 @@ provides the local evidence and publication caveats.
 
 ## P2-T04 engineering and learner handoff
 
-P2-T04 is active. The owner authorized the local implementation in **100%
-CHEAT MODE**. Independent proficiency remains unassessed. See the
+At the local engineering checkpoint, the owner authorized P2-T04
+implementation in **100% CHEAT MODE**. Independent proficiency remains
+unassessed. See the
 [Day 5 evidence and acceptance matrix](EVIDENCE.md#day-5--p2-t04-local-engineering-evidence).
 
 | Source, learning priority and responsibility | First-person customer reasoning |
@@ -751,3 +752,26 @@ incomplete-evidence diagnosis and regional recovery tabletop were guided
 conceptual learning. The independent financial trace and proficiency
 assessment remain open. Learner elapsed time is unreported. See the
 [candidate evidence](EVIDENCE.md#day-5-publication-candidate).
+
+## Final portfolio handoff
+
+The owner accepted all five planned project days with the bounded P2
+portfolio caveats. P2-T04 is accepted with caveats and the tracker is idle.
+The verified implementation baseline is
+`d144da7be51810b958b3383e02f9dabbb6f2b90d`. Owner acceptance is recorded
+in its documentation-only successor.
+
+| Source and engineering responsibility | First-person customer reasoning |
+| --- | --- |
+| A · OWN · intake guards, ledger and reporting | I can trace a scoped synthetic purchase or refund from broker acknowledgment to its immutable effect, then explain the exact authorized report and the cumulative refund cap. |
+| B · COLLABORATE · worker, recovery and verification | I can distinguish broker admission, durable persistence and committed next position. I preserve the Day 4 group inventory caveat when discussing record and offset checks. |
+| C · UNDERSTAND · production design and discovery targets | I can explain the local trust boundary and which AWS, Kubernetes, Argo CD, availability and capacity responsibilities still require production evidence. |
+| B · HANDOFF/VERIFY · runbook, accepted evidence and hosted CI | I can reproduce the isolated checks, map the observed CI run to the tested implementation, and see which responsibilities remain deferred. |
+
+See the [runbook](RUNBOOK.md) for reproduction, the
+[owner decision and caveats](EVIDENCE.md#final-p2-owner-acceptance) for the
+verification boundary, and the [hosted workflow](https://github.com/CEAG0712/revenue-learning-analytics/actions/runs/47369634043)
+for independently observed CI. The business examples used synthetic fixtures.
+AI-assisted hands-on verification, the source walkthrough, incomplete-evidence
+debugging and the regional recovery tabletop were guided. Independent
+financial tracing and proficiency remain unassessed.

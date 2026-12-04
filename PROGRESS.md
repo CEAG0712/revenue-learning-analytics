@@ -1,5 +1,44 @@
 # Progress
 
+## Final P2 owner closeout
+
+On December 4, 2026 the owner **accepted P2-T04 and the bounded P2
+portfolio with caveats**. All five planned days are complete within their
+approved scope. The tracker is idle and retains a work-in-progress limit of
+one. Independent proficiency remains unassessed.
+
+The customer can reproduce and audit authorized local financial outcomes
+and distinguish that evidence from the designed production architecture.
+The closeout updates the tracker and portfolio handoff across C1–C8 and
+AC1–AC12. The authorized publication is one documentation-and-tracker-only
+commit. Preserve the tested source, automated checks, workflow, environment
+pins and original architecture asset. Verify the retained local and hosted
+evidence, run pinned preflight, and check the exact publication scope.
+
+The [accepted implementation](https://github.com/CEAG0712/revenue-learning-analytics/commit/d144da7be51810b958b3383e02f9dabbb6f2b90d)
+passed 71 local and 71 hosted checks. Its [first-attempt hosted run](https://github.com/CEAG0712/revenue-learning-analytics/actions/runs/47369634043)
+is evidence for that implementation revision. The acceptance successor
+records the decision and has no separate hosted run. See the
+[evidence and acceptance matrix](docs/EVIDENCE.md#final-p2-owner-acceptance)
+and [final handoff](docs/HANDOFF.md#final-portfolio-handoff).
+
+### Final effort and budget
+
+The original implementation budget was 600 minutes. Measured closeout
+engineering was **2m 46s**, from 11:00:02 to 11:02:48
+Panama time through the local closeout verification checkpoint. Cumulative
+recorded engineering effort is **107m 07s**.
+The recorded Day 5 balance is **126m 18s** and the overall
+implementation balance is **492m 53s**.
+
+The tested implementation publication recorded 3m 28s of preparation,
+2s for the single dispatch acknowledgment, and 36s for the post-log
+evidence review. The hosted job took 2m 24s, within the 2m 30s workflow
+elapsed time. These durations are tracked separately from engineering
+implementation effort and are not added together across overlapping
+intervals. Closeout publication is tracked separately in the publication
+record. Learner elapsed time remains unreported.
+
 ## Day 5 entry and bounded change
 
 On December 4, 2026, the owner authorized Day 5 implementation in 100% CHEAT

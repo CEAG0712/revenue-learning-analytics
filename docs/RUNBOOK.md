@@ -1,8 +1,9 @@
 # P2 local runbook
 
-P2-T02 and P2-T03 are owner-accepted with caveats. P2-T04 is active for Day 5
-verification and owner review. Preflight accepts an idle tracker with a null pointer or one active ticket with the
-matching pointer. With the Docker engine available, `npm run preflight`
+P2-T01 through P2-T04 are owner-accepted with caveats, and P2-T01-C01 is
+accepted. The tracker is idle. Preflight accepts an idle tracker with a null
+pointer or one active ticket with the matching pointer. With the Docker engine
+available, `npm run preflight`
 checks versions, Compose configuration and tracker consistency while
 the service containers are stopped.
 
@@ -166,11 +167,14 @@ partition low and high boundaries separately. A listed group with an observed
 empty financial offset array has no observed financial commit. A null offset
 result indicates a failed observation. Compare decoded-message SHA-256
 fingerprints by partition. The scanner uses direct Fetch with KafkaJS 2.2.4.
-It joins no group and creates no topic. Fetch is bounded to 30 seconds,
-100 requests and 10,000 records. A gap, failed request or exhausted bound
-leaves coverage incomplete. The comparison tolerates isolated fixture additions
+It joins no group and creates no topic. The record loop checks a 30-second
+budget, 100 requests and 10,000 records. The time check detects an overdue
+Fetch after it returns. Connection, snapshots and teardown can extend total
+runtime. A gap, failed request or exhausted bound leaves coverage incomplete.
+The comparison tolerates names matching the synthetic fixture conventions
 between scans and fails for original group removal, a failed scan or changed
-original financial evidence. Keep the JSON even when the command exits 1.
+original financial evidence. Confirm fixture isolation from the test setup.
+Keep the JSON even when the command exits 1.
 
 For the Day 5 local MongoDB cross-check, the retained helper
 `.runtime/day3/c01/mongo-snapshot.cjs` uses sorted canonical Extended JSON

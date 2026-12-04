@@ -1777,8 +1777,8 @@ fields in the later baseline.
   and the always-run stop step. The pinned action uses Node.js 24 and
   requires Actions Runner 2.327.1 or later. The documented standard
   Ubuntu 24.04 x64 image includes Docker and Compose. The installer
-  has the Linux x64 checksum. The hosted run and 15-minute timeout
-  remain **PLANNED** pending separate publication and dispatch authority.
+  has the Linux x64 checksum. The 15-minute timeout was retained for the
+  [observed hosted run](#final-p2-owner-acceptance).
   [Checkout runner requirement](https://github.com/actions/checkout)
   [GitHub runner image](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md)
 
@@ -1797,7 +1797,7 @@ fields in the later baseline.
 | C6, C7 | AC9 · Durable delayed refunds | **VERIFIED** locally. Refund cases persist and reconcile after purchase arrival, including restart and coverage holds. |
 | C1 Intake and authority, C5 | AC10 · Cross-tenant authorization | **VERIFIED** through admission and authorized purchase and net revenue reports. Credentials establish tenant and source scope. |
 | C2 Durable admission, C3, C7 | AC11 · Live dependencies and processing positions | **VERIFIED** in one local failure domain. The original Day 4 seven-group inventory failure remains open as a historical caveat. Day 5 live snapshots match original financial observations. During-scan group loss is **SIMULATED** in the focused test. |
-| C8 | AC12 · Regression, observed CI, documentation and learner practice | **PARTIAL**. Local 59-case regression, 12 focused tests, documentation and guided review are recorded. Observed CI, independent learner work and full CVE review remain open. |
+| C8 | AC12 · Regression, observed CI, documentation and learner practice | **PARTIAL**. Local and hosted verification each passed 71 cases. Documentation and guided practice are complete. Independent proficiency and full image CVE review remain open. |
 
 Production Kubernetes, Argo CD and AWS deployment and the capacity model stay
 **DESIGNED**. Scale, reliability and realized financial improvement remain
@@ -1805,8 +1805,7 @@ unmeasured. The 200 active campaigns per day and $300,000 potential annual
 advertising allocation improvement remain discovery targets. The byte-exact
 primary SVG is available. Both original AWS views, the approved
 delivery/recovery diagram and the approved financial-processing diagram
-remain outstanding. Next eligible action is learner validation and owner
-review, followed by separately authorized publication and a manual hosted run.
+remain outstanding. See the [final owner decision](#final-p2-owner-acceptance).
 
 ## Day 5 publication candidate
 
@@ -1836,3 +1835,69 @@ is unreported.
 - The 30-second budget applies to record fetching. Connection, snapshots and
   teardown can extend the total utility runtime. An overdue Fetch is detected
   after it returns, and the utility does not independently cancel it.
+
+## Final P2 owner acceptance
+
+On December 4, 2026 the owner **accepted P2-T04 and the bounded P2
+portfolio with caveats**. All five planned days are complete within
+approved scope. The tracker is idle with a work-in-progress limit of one.
+The [C1–C8 and AC1–AC12 matrix](#capability-and-acceptance-evidence-matrix)
+records current verification boundaries. The documentation-only acceptance
+successor preserves the tested implementation evidence.
+
+The tested GitHub revision was `d144da7be51810b958b3383e02f9dabbb6f2b90d`,
+with parent `3d1a7c5480e02af1e6d854e822c8f2612d7997c8`. GitHub main
+and the local refs matched that revision at entry. The published
+implementation contained the ten approved paths and used the accepted
+publication identity. [Hosted run 47369634043](https://github.com/CEAG0712/revenue-learning-analytics/actions/runs/47369634043)
+and [job 145168743545](https://github.com/CEAG0712/revenue-learning-analytics/actions/runs/47369634043/job/145168743545)
+succeeded on the first manual attempt for that implementation revision.
+The owner closeout successor has no separate remote CI observation.
+
+| Hosted verification | Observed result |
+| --- | --- |
+| Runner | Standard Ubuntu 24.04.5 LTS x64, Actions Runner 2.338.2, image 20261129.29.1, Docker Engine 28.0.4 and Compose 2.38.2 |
+| Runtime and installation | Node.js 24.23.0 and npm 11.21.3 checks passed. Lockfile installation added 422 packages. The runtime audit reported zero findings. |
+| Build and tests | Type check and build passed. 40 unit, 12 focused harness, 8 live integration, 5 end-to-end and 6 historical compatibility cases passed. |
+| Service readiness and shutdown | Pinned Kafka 4.3.2 and MongoDB 7.0.48 reached readiness. The shutdown step succeeded and stopped both services. |
+| Duration | 2m 24s job and 2m 30s workflow. |
+
+The same 71 cases passed in the retained local verification. One expected
+harness RED failure preceded 12 GREEN passes. The live local preservation
+check matched 241 original Kafka decoded-message fingerprints, 192 original
+partition boundaries, committed offsets for 69 original groups and 432
+original MongoDB document fingerprints. Eleven fixture groups and eleven
+fixture topics were added separately. The original local containers were
+stopped and both original volumes retained.
+
+The Day 4 seven-group discrepancy remains in the record. Those groups had
+no committed offsets. The broker observations support metadata cleanup as
+an explanation. Individual tombstone keys remain unverified. The original
+historical summary comparison covered selected fields, and the later
+fingerprint evidence covers serialized decoded messages.
+
+### Remaining caveats
+
+- **Deferred** administrative replay (AC8), historical ledger migration
+  and durable conflict quarantine. AC5 covers local rejection of immutable
+  identity conflicts and preservation of processing position at rejection.
+- **Verified locally** natural redelivery after known durable persistence
+  (AC7). Ambiguous MongoDB commit fault injection remains untested.
+- **Partial** AC12 with observed hosted CI and guided practice complete.
+  Independent financial tracing and engineering proficiency are unassessed.
+  Learner elapsed time is unreported.
+- Development-only Jest paths still have 18 moderate dependency-tree
+  entries across four advisories. Full image CVE review remains blocked
+  by Docker Scout sign-in. Local Kafka is plaintext and local MongoDB
+  is unauthenticated.
+- The verifier uses a private API pinned to KafkaJS 2.2.4, compares
+  serialized decoded messages, assumes contiguous offsets, and uses
+  fixture names as a classification aid. Its 30-second Fetch budget
+  excludes other phases, and overdue requests are detected on return.
+- The byte-exact primary SVG is retained. The two original AWS views,
+  original delivery/recovery diagram and original financial-processing
+  diagram remain outstanding.
+- AWS, Kubernetes and Argo CD architecture is **designed**. Production
+  capacity, availability, resilience, deployment and business impact are
+  unverified. The 200 daily campaigns and $300,000 annual allocation
+  improvement remain discovery targets.

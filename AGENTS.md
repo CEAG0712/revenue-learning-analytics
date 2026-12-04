@@ -8,8 +8,8 @@ The owner accepted P2-T01 with caveats and accepted its P2-T01-C01
 compatibility correction. Both Day 3 entry gates are satisfied. The owner
 accepted P2-T02 with caveats for the bounded purchase ledger and deterministic
 reporting. The owner accepted P2-T03 with caveats for bounded local recovery,
-refund processing and scoped reporting. P2-T04 is active under the owner's
-bounded Day 5 authorization. Owner acceptance remains open.
+refund processing and scoped reporting. The owner accepted P2-T04 and the
+bounded five-day P2 portfolio with caveats. The tracker is idle.
 See [the tracker](feature_list.json), [progress](PROGRESS.md),
 [decisions](docs/architecture/decisions.md) and [evidence](docs/EVIDENCE.md).
 Preflight checks the top-level active ticket set and its tracker pointer.

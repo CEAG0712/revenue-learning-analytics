@@ -1,6 +1,6 @@
 {
   "work_in_progress_limit": 1,
-  "active_task_id": "P2-T04",
+  "active_task_id": null,
   "tasks": [
     {
       "id": "P2-T01",
@@ -12,6 +12,6 @@
     },
     {"id": "P2-T02", "name": "Replay-safe ledger and financial reporting", "status": "accepted_with_caveats"},
     {"id": "P2-T03", "name": "Recovery, delayed refunds and tenant security", "status": "accepted_with_caveats"},
-    {"id": "P2-T04", "name": "Regression, CI, portfolio and handoff", "status": "in_progress"}
+    {"id": "P2-T04", "name": "Regression, CI, portfolio and handoff", "status": "accepted_with_caveats"}
   ]
 }
