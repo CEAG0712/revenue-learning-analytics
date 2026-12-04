@@ -1,7 +1,7 @@
 # P2 local runbook
 
-P2-T02 and P2-T03 are owner-accepted with caveats. The tracker is idle and
-P2-T04 remains pending. Preflight accepts an idle tracker with a null pointer or one active ticket with the
+P2-T02 and P2-T03 are owner-accepted with caveats. P2-T04 is active for Day 5
+verification and owner review. Preflight accepts an idle tracker with a null pointer or one active ticket with the
 matching pointer. With the Docker engine available, `npm run preflight`
 checks versions, Compose configuration and tracker consistency while
 the service containers are stopped.
@@ -120,13 +120,17 @@ provider outcomes require separate provider evidence.
 ### Verification
 
 From another host terminal, confirm `curl --fail http://127.0.0.1:3000/health/ready`.
-Readiness records consumer assignment after startup. The two live suites probe
-the dependencies and the durable end-to-end outcome independently.
+Readiness records consumer assignment after startup. Start Compose before
+the integration, end-to-end and C01 commands.
 
 ```bash
 export PATH="$PWD/.runtime/node-v24.23.0/bin:$PATH"
+npm run preflight
 npm run typecheck
+npm run build
 npm run test:unit
+node --test test/verification/retained-kafka.test.cjs
+bash scripts/infra.sh up
 npm run test:integration
 npm run test:e2e
 node --test dist/test/day3/campaign-correction.test.js
@@ -143,6 +147,38 @@ An unfinished record leaves its processing position uncommitted. The
 `processing_position_failed` diagnostic includes the reason for an invalid
 record, incorrect purchase key, immutable conflict or coverage hold. Inspect the
 partition and record before recovering or replaying in a later approved scope.
+
+For a local financial preservation check, keep the normal application worker
+stopped. With Compose running, capture the original observations, run the
+isolated suites and capture again. Keep all output in ignored local storage.
+
+```bash
+mkdir -p .runtime/verification
+node scripts/retained-kafka.cjs scan > .runtime/verification/kafka-before.json
+# Run integration, end-to-end and C01 as above.
+node scripts/retained-kafka.cjs scan > .runtime/verification/kafka-after.json
+node scripts/retained-kafka.cjs compare \
+  .runtime/verification/kafka-before.json .runtime/verification/kafka-after.json
+```
+
+The scanner reads group inventory, committed offsets and opening/closing
+partition low and high boundaries separately. A listed group with an observed
+empty financial offset array has no observed financial commit. A null offset
+result indicates a failed observation. Compare decoded-message SHA-256
+fingerprints by partition. The scanner uses direct Fetch with KafkaJS 2.2.4.
+It joins no group and creates no topic. Fetch is bounded to 30 seconds,
+100 requests and 10,000 records. A gap, failed request or exhausted bound
+leaves coverage incomplete. The comparison tolerates isolated fixture additions
+between scans and fails for original group removal, a failed scan or changed
+original financial evidence. Keep the JSON even when the command exits 1.
+
+For the Day 5 local MongoDB cross-check, the retained helper
+`.runtime/day3/c01/mongo-snapshot.cjs` uses sorted canonical Extended JSON
+and SHA-256 per collection. Capture its full original database inventory
+before the suites and pass that JSON path as its argument for the after
+capture. Use `NODE_PATH="$PWD/node_modules"` to resolve the driver. Run
+`cmp` on the captures. The retained helper is local evidence, with no
+tracked dependency on its presence.
 
 Inspect infrastructure with `docker compose ps` and
 `docker compose logs --tail 100 kafka mongodb`. To shut down, stop the host

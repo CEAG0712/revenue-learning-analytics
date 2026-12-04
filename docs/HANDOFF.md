@@ -660,3 +660,94 @@ provides the local evidence and publication caveats.
 4. Request owner scope and activation authority before P2-T04 moves.
    Publication, remote CI and harness implementation each require
    their applicable authorization.
+
+## P2-T04 engineering and learner handoff
+
+P2-T04 is active. The owner authorized the local implementation in **100%
+CHEAT MODE**. Independent proficiency remains unassessed. See the
+[Day 5 evidence and acceptance matrix](EVIDENCE.md#day-5--p2-t04-local-engineering-evidence).
+
+| Source, learning priority and responsibility | First-person customer reasoning |
+| --- | --- |
+| A · OWN · `src/auth/producer.guard.ts`, `src/events/events.controller.ts`, `src/ledger/purchase-ledger.ts` | I authenticate the provider and derive academy and source before admitting an event. I can show why each scoped identity contributes at most one immutable effect and where MongoDB enforces the cumulative refund cap across competing writes. |
+| A · OWN · `src/reporting/purchase-report.controller.ts` and `PurchaseLedger` | I read exact USD minor units and counts in the academy's authorized scope. My $100 purchase and $30 applied refund yield $70. I keep pending and historical coverage cases visible without treating them as applied refunds. |
+| B · COLLABORATE · `src/messaging/financial-pipeline.ts`, `test/e2e/natural-redelivery.test.ts` | I match the durable write to its original partition and offset. I call offset N + 1 the next position after record N. I distinguish an acknowledged admission, a durable outcome and a confirmed commit. |
+| B · HANDOFF/VERIFY · `scripts/retained-kafka.cjs` and the focused tests | I independently check group inventory, processing offsets, partition boundaries and record digests before calling the local regression safe. I stop and retain evidence when a bound or missing observation prevents a conclusion. |
+| C · UNDERSTAND · [architecture and capacity model](architecture/architecture.md) | I explain the failure domain and local trust assumptions before discussing the designed AWS, Kubernetes and Argo CD deployment. I treat the campaign and allocation numbers as discovery targets. |
+
+### Independent validation · 30 minutes reserved
+
+1. **0–5 minutes.** Record starting revision, worktree state and pinned
+   versions. Locate the normal admission, persistence and reporting entry
+   points. State what success should look like before running a test.
+2. **5–15 minutes.** Run the focused harness tests from the runbook. Choose
+   the empty-group disappearance and one incomplete-scan case. Explain the
+   independent verdicts in your own words, including the overall exit
+   outcome and whether the financial records can be compared.
+3. **15–25 minutes.** Trace the purchase-to-refund path through the scoped
+   guard, ledger write, manual commit and net report. Using existing AC7
+   logs or the isolated AC7 test, cite one durable write, its offset, the
+   committed-next position and the observed report. If you start Compose,
+   stop it afterward and confirm the original volumes are retained.
+4. **25–30 minutes.** Submit commands, elapsed time, observations, one
+   remaining uncertainty and the source lines that support the result.
+   Mark any assistance separately. Only the learner records completion.
+
+### Independent debugging · 15 minutes reserved
+
+A comparison exits 1. The group inventories differ, the committed-offset
+comparison reports a missing observation, and one closing Fetch returned
+empty before its expected high boundary. Explain which evidence you would
+collect first using only ignored file copies and read-only commands. Trace
+the separate failures to their code paths. Propose a distinguishing check
+for scheduled group cleanup versus a failed group observation. Record which
+claims remain unknown and which recovery actions require authorization.
+
+### Staff-level catastrophic failure defense · 15 minutes reserved
+
+Tabletop only. Following a region failure, the restored Kafka cluster and
+MongoDB snapshot have different recovery points. A refund transaction may
+have committed just before the worker lost the response. Some groups have
+offsets ahead of the restored ledger. State which traffic you hold, which
+evidence you preserve and how you scope impact by tenant and partition.
+Specify independently observed evidence for receipts, refund cases, effects,
+cumulative state, Kafka positions and report freshness. Explain how you
+would make a go/no-go decision for recovery, escalate to the respective data
+owners and prove consistency before restoring traffic. Keep administrative
+replay and fault injection outside this exercise.
+
+### Remote CI and owner decision · 10 minutes reserved for final acceptance
+
+After separate publication approval, review the exact tracked diff and the
+new published ref. With separate authorization, manually run
+`.github/workflows/p2-t01.yml` once against that reviewed ref on the standard
+GitHub-hosted Ubuntu 24.04 x64 runner. Check runtime versions, npm runtime
+audit, each of the 59 existing cases, the focused tests, the pinned services
+and the shutdown step. Record the run URL, SHA, runner version, duration and
+result. The workflow runs only synthetic fixtures on the ephemeral runner.
+
+Keep the 15-minute job timeout for the first observed run. Cold image pulls,
+registry availability, dependency installation and the live suites all
+share that budget. The workflow attempts shutdown with `always()`; a hard
+runner timeout can prevent it from executing. GitHub repository metadata
+identified this repository as public during Day 5. Standard hosted minutes
+for public repositories are free under GitHub's current billing rules.
+[Runner image](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md)
+[GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+
+Final owner acceptance remains open. Review the local evidence and
+the learner's submitted work, observe authorized remote CI or explicitly
+accept its blocker, and record the disposition of development advisories,
+image review, historical gaps and missing original assets. Carry unresolved
+production and administrative replay criteria forward with their evidence
+classification. Reserve 70 minutes across validation, debugging, failure
+defense and final acceptance. Record publication effort separately.
+
+### Guided learner checkpoint
+
+The owner supplied the learner's pinned preflight and 12/12 focused result.
+Guided hands-on verification is complete. The source walkthrough,
+incomplete-evidence diagnosis and regional recovery tabletop were guided
+conceptual learning. The independent financial trace and proficiency
+assessment remain open. Learner elapsed time is unreported. See the
+[candidate evidence](EVIDENCE.md#day-5-publication-candidate).

@@ -28,11 +28,13 @@ jobs:
           npm run typecheck
           npm run build
           npm run test:unit
+          node --test test/verification/retained-kafka.test.cjs
       - name: Verify dedicated dependencies and HTTP admission
         run: |
           bash scripts/infra.sh up
           npm run test:integration
           npm run test:e2e
+          node --test dist/test/day3/campaign-correction.test.js
       - name: Print diagnostics on failure
         if: failure()
         run: docker compose logs --tail 100

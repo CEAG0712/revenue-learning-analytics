@@ -27,3 +27,11 @@ and historical coverage boundary. The owner accepted Day 4 with caveats for
 [net revenue](docs/RUNBOOK.md#refunds-and-net-revenue), durable refund
 reconciliation and verified natural redelivery. See the
 [Day 4 closeout](PROGRESS.md#day-4-owner-acceptance-and-closeout).
+
+The payment provider submits a confirmed purchase or refund with a scoped
+credential. Kafka acknowledgment admits the event. A worker records the
+financial outcome in MongoDB before committing its next position. The
+academy reads exact scoped totals from one database snapshot, including
+applied refunds and unresolved cases. The operational checks and Day 5
+learner handoff are in the [runbook](docs/RUNBOOK.md) and
+[engineering handoff](docs/HANDOFF.md#p2-t04-engineering-and-learner-handoff).

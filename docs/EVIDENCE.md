@@ -1675,3 +1675,164 @@ through 14:46:19 Panama time, including verification waits. Added to
 Day 4 balance is 118m 16s of 150m, and the overall balance is 516m 35s of
 600m. Publication effort is tracked separately. Unreported learner
 elapsed time is excluded.
+
+## Day 5 · P2-T04 local engineering evidence
+
+Baseline `3d1a7c5480e02af1e6d854e822c8f2612d7997c8` on
+`CEAG0712/revenue-learning-analytics` matched local HEAD, origin/main and the
+actual GitHub main ref. The entry worktree was clean. Node.js 24.23.0 and
+npm 11.21.3 ran on Darwin ARM64 with Docker Engine 29.9.3, Compose 5.7.0,
+Kafka 4.3.2 and MongoDB 7.0.48. Docker Desktop needed to be opened before
+the initial preflight, which then passed with the project containers stopped.
+The active pointer now names P2-T04. The 8,154-byte original application SVG
+retains SHA-256
+`3edf07aaa18090a1f291c4af98002ebc0054c16eca71853fa9c84dc135aa3d2e`.
+The approved lockfile retains SHA-256
+`35051cb3011215899fbedbfc979b60a093d9eddc103083a45a228f4fc4089bcf`.
+Compose, the financial application and the accepted existing test sources
+match their baseline.
+
+### Harness and full regression
+
+Reviewed the Day 4 original and applied-count scanners and applied-count
+Python comparator. The original optional historical assertion could halt
+before Fetch. The newer scanner could Fetch but still suppress its coverage
+verdict by asserting equality of opening and closing group inventories.
+The focused RED case retained the legacy assertion and removed an empty group
+from the closing inventory during the synthetic Fetch. It exited 1 with the
+expected equality failure. GREEN preserves independent verdicts for group
+inventory, committed offsets, partition boundaries and record completeness,
+with strict overall failure on lost required invariants. The tracked report
+includes decoded-message SHA-256 fingerprints and per-group financial offsets.
+A group observed with an empty commit set differs from an unavailable offset
+observation. The lifecycle change was simulated deterministically. Both live
+scans finished with stable opening and closing inventories. The read-only
+diagnostic uses pinned KafkaJS internals, no group membership and no offset
+or retention mutations. It samples independent observations around the scan,
+so transient changes between observations and production behavior remain
+outside the evidence.
+
+| Check | Result |
+| --- | --- |
+| `npm run preflight`, `npm run typecheck`, `npm run build` | Passed |
+| `npm run test:unit` | 40/40 |
+| `npm run test:integration` | 8/8 |
+| `npm run test:e2e` | 5/5 |
+| `node --test dist/test/day3/campaign-correction.test.js` | 6/6 |
+| `node --test test/verification/retained-kafka.test.cjs` | 1 expected RED failure before GREEN, then 12/12 GREEN focused cases separately |
+| `node scripts/retained-kafka.cjs scan` before and after, then `compare` | Exit 0 for both scans and the comparison. 241 original record fingerprints across 192 partitions in 76 financial topics matched. The 69 original commit-bearing groups kept their offsets. The 11 new fixture groups and 11 new financial topics were reported separately, with zero group removals. The closing scan covered 283 records across 217 partitions. |
+| Retained MongoDB fingerprint helper and byte comparison | 432 original documents across 308 collections and 109 databases matched. The after capture was limited to original databases. |
+| Cross-check against the newer Day 4 capture | All 241 decoded-message fingerprints, 192 partition boundaries and 266 original MongoDB document fingerprints matched the retained capture. |
+| `bash scripts/infra.sh stop` and Docker container and volume inspection | The original Kafka and MongoDB containers returned to exited 143 and exited 0. Container identities, volume names and mount paths matched before, after and Day 4 publication. |
+
+The plain before and after reads, suite outputs and command exit statuses are
+under ignored `.runtime/day5/`. The scanner emitted a Node negative timeout
+warning during capture and returned complete successful observations. The
+two retained Day 4 integrity manifests still verify. The initial Day 4
+seven-group inventory failure stands. Those groups had no committed offsets,
+and broker cleanup remains the supported inference, with individual tombstone
+keys unverified. The earlier 132-record comparison covered the recorded
+historical summary fields. Day 5 digest equality covers decoded Kafka message
+fields in the later baseline.
+
+### Security and remote CI
+
+- `npm audit --omit=dev --json` exited 0 with zero runtime findings at review.
+  The full `npm audit --json` exited 1 with 18 moderate development
+  dependency-tree entries, all on the Jest/test tooling paths. There were
+  four direct advisories for locked `glob` 13.0.7 and 10.5.0 and
+  `minimatch` 10.2.6 and 9.0.9, including one additional minimatch
+  advisory compared with the earlier recorded inventory.
+  [Glob cancellation](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)
+  [Glob pattern bounds](https://github.com/advisories/GHSA-qxr8-q827-836c)
+  [Minimatch resource use](https://github.com/advisories/GHSA-g3hv-75wg-m249)
+  [Minimatch escaping](https://github.com/advisories/GHSA-c859-jr93-m5j4)
+- Local image inspection matched the approved Kafka digest
+  `sha256:852a0d49fc4e656b022e7f23785411802c9a088c78a7c5e39f33969de9c227a7`
+  and MongoDB digest
+  `sha256:41e8195b2791692695e1dc9bd21cd51d0a3af05fff8ace9304a5c1acf94f1ae1`.
+  Registry manifest reads confirmed Linux AMD64 and ARM64 children for
+  both pins. Docker Scout 1.28.0 generated local ARM64 SPDX inventories
+  with 254 Kafka and 662 MongoDB package entries.
+  Both `docker scout cves --exit-code local://...` commands exited 1 with
+  a Docker sign-in requirement before producing vulnerability results.
+  Trivy, Grype, Syft and OSV-Scanner were unavailable. A full CVE assessment
+  remains **PARTIAL** and needs an authorized scanner with an advisory feed
+  and review for each deployed platform.
+  [Docker Scout CVE command](https://docs.docker.com/reference/cli/docker/scout/cves/)
+- The HTTP app and both published service ports bind to loopback. Broker
+  listeners use plaintext and MongoDB operates without authentication on the
+  dedicated synthetic Compose network. Host processes and Compose peers are
+  trusted. Scoped producer and reporting credentials are distinct, use
+  hash comparison and are present only as local values or generated test
+  fixtures. The example contains placeholders, `.env` is ignored and was
+  absent, and diagnostics and snapshots are ignored under `.runtime/`.
+  Production credentials, encrypted transport, replica resilience and
+  operating controls are **DESIGNED** or **DEFERRED**.
+- The workflow now invokes C01 after Compose is ready and runs focused
+  harness checks in the build stage. Ruby YAML parsing and structural
+  assertions passed. The workflow retains manual dispatch, read-only
+  permissions, the pinned checkout with persisted credentials disabled,
+  the pinned runtime, lockfile install, runtime audit, failure diagnostics
+  and the always-run stop step. The pinned action uses Node.js 24 and
+  requires Actions Runner 2.327.1 or later. The documented standard
+  Ubuntu 24.04 x64 image includes Docker and Compose. The installer
+  has the Linux x64 checksum. The hosted run and 15-minute timeout
+  remain **PLANNED** pending separate publication and dispatch authority.
+  [Checkout runner requirement](https://github.com/actions/checkout)
+  [GitHub runner image](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md)
+
+### Capability and acceptance evidence matrix
+
+| Capabilities | Acceptance criterion | Classification and current evidence |
+| --- | --- | --- |
+| C4 Financial execution, C5 Reporting and freshness | AC1 · Confirmed $100 purchase | **VERIFIED** locally. Purchase report e2e asserts one confirmed effect, 10,000 USD minor units and exact count. |
+| C4 | AC2 · Purchase duplicate suppression | **VERIFIED** locally. Concurrent purchase-ledger tests preserve one effect and the purchase report stays stable on retry. |
+| C4, C5 | AC3 · Net $70 after $30 refund | **VERIFIED** locally for scoped ledger effects. Refund e2e asserts exact gross, applied refunds, count and net. Historical migration is deferred. |
+| C4 | AC4 · Refund duplicate suppression | **VERIFIED** locally for repeated delivery and identical refunds under a fresh event ID. |
+| C4, C7 Observability and diagnosis | AC5 · Conflicting identities | **VERIFIED** local immutable conflict rejection and unadvanced processing position. Durable quarantine is deferred. |
+| C4 | AC6 · Cumulative refund cap | **VERIFIED** with concurrent arrivals and reconciliation using the shared atomic update. |
+| C3 Capacity and processing ownership, C6 Replay and reconciliation, C7 | AC7 · Recovery after persistence and before commits | **VERIFIED** for the live case after known durable MongoDB persistence. The next worker naturally redelivers and preserves one effect. Ambiguous commit fault injection remains untested. |
+| C6, C8 Outcome and audit | AC8 · Authorized replay preserves totals | **DEFERRED**. Natural redelivery and read-only inspection have separate evidence. |
+| C6, C7 | AC9 · Durable delayed refunds | **VERIFIED** locally. Refund cases persist and reconcile after purchase arrival, including restart and coverage holds. |
+| C1 Intake and authority, C5 | AC10 · Cross-tenant authorization | **VERIFIED** through admission and authorized purchase and net revenue reports. Credentials establish tenant and source scope. |
+| C2 Durable admission, C3, C7 | AC11 · Live dependencies and processing positions | **VERIFIED** in one local failure domain. The original Day 4 seven-group inventory failure remains open as a historical caveat. Day 5 live snapshots match original financial observations. During-scan group loss is **SIMULATED** in the focused test. |
+| C8 | AC12 · Regression, observed CI, documentation and learner practice | **PARTIAL**. Local 59-case regression, 12 focused tests, documentation and guided review are recorded. Observed CI, independent learner work and full CVE review remain open. |
+
+Production Kubernetes, Argo CD and AWS deployment and the capacity model stay
+**DESIGNED**. Scale, reliability and realized financial improvement remain
+unmeasured. The 200 active campaigns per day and $300,000 potential annual
+advertising allocation improvement remain discovery targets. The byte-exact
+primary SVG is available. Both original AWS views, the approved
+delivery/recovery diagram and the approved financial-processing diagram
+remain outstanding. Next eligible action is learner validation and owner
+review, followed by separately authorized publication and a manual hosted run.
+
+## Day 5 publication candidate
+
+The owner's learner terminal report names baseline
+`3d1a7c5480e02af1e6d854e822c8f2612d7997c8`, Node.js 24.23.0, npm
+11.21.3, Git 2.54.0, Docker Engine 29.9.3 ARM64 and Compose 5.7.0. It
+reports passing preflight and 12 focused cases with zero failures in
+64.0925 ms. It reports Kafka exited 143 and MongoDB exited 0. The test
+duration is learner-supplied terminal evidence. Engineering compares the
+versions, stopped state and result counts with a separate candidate run.
+
+Guided hands-on verification is complete. The source walkthrough,
+incomplete-evidence debugging and cross-system regional recovery tabletop
+are guided conceptual learning. Independent proficiency remains unassessed.
+Independent financial tracing exercises remain open. Learner elapsed time
+is unreported.
+
+### Retained Kafka utility limits
+
+- The direct Fetch adapter relies on a private KafkaJS API and checks the
+  pinned KafkaJS 2.2.4 version.
+- SHA-256 fingerprints describe serialized decoded messages. Raw Kafka
+  storage bytes are outside their scope.
+- Record coverage assumes contiguous offsets in the inspected financial topics.
+- Fixture naming conventions help classify additions. Fixture isolation
+  requires separate evidence from the test setup and offset observations.
+- The 30-second budget applies to record fetching. Connection, snapshots and
+  teardown can extend the total utility runtime. An overdue Fetch is detected
+  after it returns, and the utility does not independently cancel it.

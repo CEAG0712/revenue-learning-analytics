@@ -1,5 +1,58 @@
 # Progress
 
+## Day 5 entry and bounded change
+
+On December 4, 2026, the owner authorized Day 5 implementation in 100% CHEAT
+MODE. GitHub `main`, local `HEAD` and `origin/main` matched
+`3d1a7c5480e02af1e6d854e822c8f2612d7997c8` with a clean worktree.
+P2-T01, T02 and T03 were accepted with caveats, C01 was accepted and the
+tracker held no active ticket. Pinned preflight passed after Docker Desktop
+started. Kafka and MongoDB were stopped with their original volumes present.
+The lockfile, original architecture SVG and Day 4 evidence were verified.
+Only P2-T04 was activated. Owner acceptance remains open.
+
+The customer needs to verify that local regression preserves financial
+records and processing positions while independently accounting for broker
+group metadata changes. C1/C4/C5 use the accepted authority, ledger and report
+suites. C2/C3/C6/C7 use live isolated fixtures and read-only inspection of
+retained partition boundaries, decoded records, committed offsets and MongoDB
+document fingerprints. C8 records audit, workflow coverage, asset provenance
+and the learner handoff. The bounded change covers
+`scripts/retained-kafka.cjs`, `test/verification/retained-kafka.test.cjs`,
+`.github/workflows/p2-t01.yml`, the tracker and project handoff documents.
+Preserve application behavior, existing tests, pins, historical evidence
+and volumes. First reproduce during-scan group drift as RED, then verify
+focused GREEN and the full pinned regression. Local checks are authorized.
+Commit, publication, remote CI, spending and independent learner work
+remain outside this authorization.
+
+The local engineering checkpoint passed all 59 existing cases and 12 focused
+harness cases. The before-and-after comparison matched the original Kafka
+records, partition positions, commits and MongoDB fingerprints. The original
+services were stopped with volumes retained. P2-T04 remains active and owner
+acceptance is open. See the [Day 5 evidence](docs/EVIDENCE.md#day-5--p2-t04-local-engineering-evidence)
+and [learner handoff](docs/HANDOFF.md#p2-t04-engineering-and-learner-handoff).
+
+Measured AI-assisted elapsed time was **20m 56s**, from the first recorded
+Day 5 clock checkpoint at 09:31:56 through local verification at 09:52:52
+Panama time, including waits. The initial entry checks preceded that clock
+checkpoint and have no recorded elapsed time. Measured cumulative
+implementation effort is **104m 21s**, with **129m 04s** in the Day 5 budget
+and **495m 39s** overall. The 70 minutes reserved for learner and acceptance
+work remain available. Learner elapsed time is unreported and this turn
+incurred no publication effort.
+
+## Day 5 publication candidate
+
+The owner authorized one commit, one fast-forward push to GitHub `main`
+and one manual run of the published workflow. The learner completed guided
+hands-on verification. The source walkthrough, incomplete-evidence debugging
+and cross-system regional recovery tabletop were guided conceptual work.
+Independent financial tracing and proficiency remain unassessed. Learner
+elapsed time is unreported. Candidate review uses the retained live evidence
+and a fresh non-live verification with Kafka and MongoDB stopped.
+See the [publication evidence](docs/EVIDENCE.md#day-5-publication-candidate).
+
 The owner accepted P2-T01 with caveats for the bounded local foundation on
 December 1, 2026. Day 2 and Missions 1–15 are complete within their approved
 scope. See [the closeout and Day 3 entry gate](docs/HANDOFF.md#day-3--p2-t02-entry-gate).
